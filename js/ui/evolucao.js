@@ -4,6 +4,7 @@ import {
   getChartData, renderChartSVG
 } from '../charts.js';
 import { pageHeader, formatDate, esc } from '../utils.js';
+import { confirmClearExercisePr } from './pr-actions.js';
 
 const PERIODS = [
   { label: '30d', days: 30 },
@@ -47,18 +48,24 @@ export function renderEvolucao() {
 
   let statsHtml = '';
   if (stats) {
+    const dash = '—';
     if (stats.bodyweight) {
       statsHtml = '<div class="stats-row">' +
-        '<div class="stat-box"><div class="stat-value">' + stats.bestReps + '</div><div class="stat-label">Melhor reps (série)</div></div>' +
-        '<div class="stat-box"><div class="stat-value">' + stats.bestTotalReps + '</div><div class="stat-label">Melhor total</div></div>' +
+        '<div class="stat-box"><div class="stat-value">' + (stats.hasPr ? stats.bestReps : dash) + '</div><div class="stat-label">Melhor reps (série)</div></div>' +
+        '<div class="stat-box"><div class="stat-value">' + (stats.hasPr ? stats.bestTotalReps : dash) + '</div><div class="stat-label">Melhor total</div></div>' +
         '<div class="stat-box"><div class="stat-value">' + stats.sessionCount + '</div><div class="stat-label">Sessões</div></div>' +
         '<div class="stat-box"><div class="stat-value">' + formatDate(stats.lastDate) + '</div><div class="stat-label">Último treino</div></div></div>';
     } else {
       statsHtml = '<div class="stats-row">' +
-        '<div class="stat-box"><div class="stat-value">' + stats.bestKg + state.cfg.unit + '</div><div class="stat-label">Melhor carga</div></div>' +
-        '<div class="stat-box"><div class="stat-value">' + Math.round(stats.bestE1RM) + state.cfg.unit + '</div><div class="stat-label">Melhor e1RM</div></div>' +
+        '<div class="stat-box"><div class="stat-value">' + (stats.hasPr ? stats.bestKg + state.cfg.unit : dash) + '</div><div class="stat-label">Melhor carga</div></div>' +
+        '<div class="stat-box"><div class="stat-value">' + (stats.hasPr ? Math.round(stats.bestE1RM) + state.cfg.unit : dash) + '</div><div class="stat-label">Melhor e1RM</div></div>' +
         '<div class="stat-box"><div class="stat-value">' + stats.sessionCount + '</div><div class="stat-label">Sessões</div></div>' +
         '<div class="stat-box"><div class="stat-value">' + formatDate(stats.lastDate) + '</div><div class="stat-label">Último treino</div></div></div>';
+    }
+    if (stats.hasPr) {
+      statsHtml += '<button type="button" class="btn btn-danger btn-block" id="clear-pr" style="margin-top:12px">Apagar recorde deste exercício</button>';
+    } else if (stats.prCleared) {
+      statsHtml += '<p class="subtitle">Recorde apagado. A próxima sessão define um novo. O histórico e a última carga continuam.</p>';
     }
   }
 
@@ -79,11 +86,15 @@ export function renderEvolucao() {
     '<div class="period-tabs">' + periodTabs + '</div>' +
     '<div class="chart-container"><div class="chart-tabs">' + tabs + '</div>' +
     renderChartSVG(data, state.cfg.unit) +
-    '<p class="subtitle" style="margin-top:8px">Pontos dourados = PR no período</p></div>' +
+    '<p class="subtitle" style="margin-top:8px">' +
+    (stats?.prCleared
+      ? 'Pontos dourados = recorde depois de apagar. A linha mantém o histórico.'
+      : 'Pontos dourados = PR no período') +
+    '</p></div>' +
     (!hasLogs ? '<div class="empty-state">Registre seu primeiro treino na aba Hoje para ver os gráficos.</div>' : '');
 }
 
-export function bindEvolucaoEvents(root) {
+export function bindEvolucaoEvents(root, { onRenderAll } = {}) {
   root.addEventListener('change', (e) => {
     if (e.target.id === 'chart-exercise-select') {
       state.chartExercise = e.target.value;
@@ -94,6 +105,12 @@ export function bindEvolucaoEvents(root) {
   });
 
   root.addEventListener('click', (e) => {
+    if (e.target.id === 'clear-pr') {
+      const key = state.chartExercise;
+      const found = getChartExercises().find(ex => ex.id === key);
+      confirmClearExercisePr(key, found?.name || 'este exercício', () => onRenderAll?.());
+      return;
+    }
     const periodBtn = e.target.closest('[data-period]');
     if (periodBtn) {
       const raw = periodBtn.dataset.period;

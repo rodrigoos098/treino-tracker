@@ -1,7 +1,7 @@
 import { state } from './store.js';
 import { epley1RM, formatDate } from './utils.js';
 import { getAllExercises, getExerciseById } from './plan.js';
-import { collectLogSessions, analyzePerformedSessions } from './performed.js';
+import { collectLogSessions, analyzePerformedSessions, entryCountsForPr, prResetAt } from './performed.js';
 
 function workingSets(sets) {
   return (sets || []).filter(s => !s.warmup);
@@ -32,7 +32,28 @@ export function getMetricLabels(exerciseId) {
 export function getExerciseStats(exerciseId) {
   const sessions = collectLogSessions(state.logs, exerciseId);
   if (!sessions.length) return null;
-  return analyzePerformedSessions(sessions, isBodyweightKey(exerciseId));
+  const bodyweight = isBodyweightKey(exerciseId);
+  const all = analyzePerformedSessions(sessions, bodyweight);
+  const eligible = sessions.filter(s => entryCountsForPr(s, state.cfg));
+  const pr = eligible.length ? analyzePerformedSessions(eligible, bodyweight) : null;
+  const hasPr = !!(pr && (bodyweight
+    ? (pr.bestReps > 0 || pr.bestTotalReps > 0)
+    : (pr.bestKg > 0 || pr.bestE1RM > 0 || pr.bestVol > 0)));
+  return {
+    bodyweight,
+    hasPr,
+    prCleared: prResetAt(state.cfg, exerciseId) > 0,
+    bestKg: hasPr ? pr.bestKg : 0,
+    bestE1RM: hasPr ? pr.bestE1RM : 0,
+    bestVol: hasPr ? pr.bestVol : 0,
+    bestReps: hasPr ? pr.bestReps : 0,
+    bestTotalReps: hasPr ? pr.bestTotalReps : 0,
+    bestSet: hasPr ? pr.bestSet : null,
+    bestSession: hasPr ? pr.bestSession : null,
+    lastDate: all.lastDate,
+    lastSession: all.lastSession,
+    sessionCount: all.sessionCount
+  };
 }
 
 /** Unique movements for the Evolução picker (mains + any performed substitutes). */
@@ -102,12 +123,14 @@ export function getChartData(exerciseId, metric, periodDays = null) {
   }
   const points = sessions.map(s => ({
     date: s.date,
-    value: metricValue(s.sets, metric)
+    value: metricValue(s.sets, metric),
+    prEligible: entryCountsForPr(s, state.cfg)
   }));
 
-  // Mark PR points (running max / global max markers)
+  // Golden dots are the current record only. A cleared PR ignores older rows.
   let runningMax = -Infinity;
   return points.map(p => {
+    if (!p.prEligible) return { ...p, isPR: false };
     const isPR = p.value > runningMax && p.value > 0;
     if (p.value > runningMax) runningMax = p.value;
     return { ...p, isPR };

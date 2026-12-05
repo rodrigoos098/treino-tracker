@@ -1,6 +1,7 @@
 import { DEFAULT_PROGRAM, PROGRAM_ID } from './defaults.js';
 import { toast } from './utils.js';
 import { backfillPerformedMeta } from './performed.js';
+import { syncPowerDays } from './power-order.js';
 
 // Nunca renomeie essas chaves: deploys/atualizações do PWA devem preservar os dados do usuário.
 export const KEYS = {
@@ -272,6 +273,7 @@ function migrateToV3(cfg, meta, plan) {
   const swapped = !isValidProgram(plan);
   const nextPlan = swapped ? freshProgram() : plan;
   if (!swapped) stripRestDaysFromProgram(nextPlan, nextCfg);
+  syncPowerDays(nextPlan);
   const schedule = nextPlan.schedule || ['legs'];
   const firstDay = schedule[0] || 'legs';
 

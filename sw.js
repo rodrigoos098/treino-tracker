@@ -1,4 +1,4 @@
-const CACHE = 'tt-v18';
+const CACHE = 'tt-v19';
 const ASSETS = [
   './',
   './index.html',
@@ -10,6 +10,10 @@ const ASSETS = [
   './js/data/powerbuilding-4d.js',
   './js/plan.js',
   './js/session.js',
+  './js/rest-notify.js',
+  './js/power-order.js',
+  './js/ui/rest-overlay.js',
+  './js/ui/pr-actions.js',
   './js/charts.js',
   './js/performed.js',
   './js/ui/hoje.js',
