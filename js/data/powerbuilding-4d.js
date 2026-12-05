@@ -1765,74 +1765,75 @@ const WEEK = {
   "power": {
     "name": "Sexta · Powerlift Day — Os 5 Clássicos (Força e 2º Estímulo)",
     "short": "Power",
-    "focus": "Agachamento · Supino · Terra · Militar · Barra Fixa",
+    "focus": "Terra · Supino · Agachamento · Militar · Barra Fixa",
     "block": "70 a 75 min",
-    "note": "Vindo da quinta-feira inteira de descanso e com o sábado e domingo livres pela frente. Segue a ordem oficial do Powerlifting (Agachamento, Supino e Terra) onde o Supino descansa pernas e lombar antes do Terra, encerrando com Desenvolvimento Militar e Barra Fixa. Apenas 3 séries de trabalho por levantamento (15 séries na sessão).",
+    "note": "Vindo da quinta-feira inteira de descanso e com o sábado e domingo livres pela frente. Começa pelo Levantamento Terra; o Supino fica entre o Terra e o Agachamento e descansa pernas e lombar antes do agachamento. Encerra com Desenvolvimento Militar e Barra Fixa. Apenas 3 séries de trabalho por levantamento (15 séries na sessão).",
     "exercises": [
       {
-        "id": "agachamento-livre-barra-alta-profundo",
-        "name": "Agachamento livre (barra alta, profundo)",
-        "nameEn": "High-Bar Barbell Back Squat",
-        "tier": "S",
+        "id": "levantamento-terra-convencional",
+        "name": "Levantamento terra convencional",
+        "nameEn": "Conventional Barbell Deadlift",
+        "tier": "B",
         "must": true,
         "biSet": false,
         "intensityTechnique": null,
-        "warmupSets": "Rampa completa (4 a 5 séries)",
+        "warmupSets": "3 a 4 séries de rampa",
         "workingSets": 3,
-        "reps": "1×3–5 + 2×5–6",
+        "reps": "1×3–5 + 2×5",
         "earlySetRpe": null,
         "lastSetRpe": null,
-        "effort": "Top set: 3–5 reps @ 1–2 RIR · Back-off (-10% a -15%): 2 × 5–6 @ 2 RIR · Pinos de segurança sempre",
-        "rest": "3–4 min",
-        "restSeconds": 210,
+        "effort": "Top set: 3–5 reps @ 2 RIR · Back-off (-10%): 2 × 5 @ 2–3 RIR · Nunca leve até a falha",
+        "rest": "3–5 min",
+        "restSeconds": 240,
         "substitutes": [
           {
-            "name": "Agachamento barra baixa (Low-Bar, estilo competição)",
-            "tier": "A"
+            "name": "Levantamento terra sumô",
+            "tier": "B"
           },
           {
-            "name": "Agachamento na Smith",
+            "name": "Levantamento terra na barra hexagonal (Trap Bar)",
+            "tier": "B"
+          },
+          {
+            "name": "Stiff / RDL pesado com barra",
             "tier": "S"
-          },
-          {
-            "name": "Agachamento Hack",
-            "tier": "S+"
           }
         ],
         "sections": [
           {
             "heading": "Esforço por série (RIR = repetições em reserva)",
-            "text": "Top set: 3–5 reps @ 1–2 RIR · Back-off (-10% a -15%): 2 × 5–6 @ 2 RIR · Pinos de segurança sempre"
+            "text": "Top set: 3–5 reps @ 2 RIR · Back-off (-10%): 2 × 5 @ 2–3 RIR · Nunca leve até a falha"
           },
           {
             "heading": "Aquecimento específico",
-            "text": "Rampa completa (4 a 5 séries)"
+            "text": "3 a 4 séries de rampa"
           },
           {
             "heading": "Pontos de execução",
             "items": [
-              "Apoie a barra no trapézio superior e mantenha o centro de massa sobre o meio do pé",
-              "Desça o mais fundo que sua mobilidade confortável permitir; maior profundidade recruta mais quadríceps e glúteos",
-              "Permita que os joelhos avancem naturalmente à frente da ponta dos pés",
-              "Inspire fundo (bracing 360°) antes de iniciar cada descida"
+              "Posicione a barra sobre o meio dos pés e encoste as canelas na barra sem rolá-la",
+              "Trave a coluna neutra, estufe o peito e tire a folga da barra (pull the slack) antes de arrancar do chão",
+              "Empurre o chão com os pés enquanto quadril e ombros sobem na mesma velocidade",
+              "Controle a descida para aproveitar o estímulo excêntrico em posteriores e glúteos",
+              "Use straps ou pegada mista/hook grip nas séries de trabalho"
             ]
           },
           {
             "heading": "Justificativa científica (acervo Jeff Nippard)",
-            "text": "Eleito pelo Jeff o número 1 absoluto dos 25 exercícios essenciais (\"o rei\"). Abre a sexta-feira com o sistema nervoso 100% renovado da quinta-feira e entrega o segundo estímulo pesado da semana para quadríceps e glúteos.",
+            "text": "Décimo quarto entre os 25 exercícios essenciais. Abre a sexta-feira com o sistema nervoso renovado da quinta-feira, no ponto biomecanicamente ideal da semana: segundo estímulo pesado de posteriores, glúteos e eretores (96 horas após o Stiff/RDL de segunda) e seguido por 48 horas livres no fim de semana.",
             "linksLabel": "Vídeos de referência",
             "links": [
-              {
-                "href": "https://youtu.be/kIXcoivzGf8",
-                "label": "Melhores e piores de quadríceps"
-              },
               {
                 "href": "https://youtu.be/S6rqpxVGKZ4",
                 "label": "Os únicos 25 exercícios que você precisa"
               },
               {
-                "href": "https://youtu.be/pi0PQZFFo4A",
-                "label": "Science-based lifting is over"
+                "href": "https://youtu.be/jLvqKgW-_G8",
+                "label": "Melhores e piores exercícios de costas"
+              },
+              {
+                "href": "https://youtu.be/3ryh7PNhz3E",
+                "label": "Melhores e piores de glúteo"
               }
             ]
           },
@@ -1840,16 +1841,16 @@ const WEEK = {
             "heading": "Substituições equivalentes",
             "pairs": [
               {
-                "name": "Agachamento barra baixa (Low-Bar, estilo competição)",
-                "tier": "A"
+                "name": "Levantamento terra sumô",
+                "tier": "B"
               },
               {
-                "name": "Agachamento na Smith",
+                "name": "Levantamento terra na barra hexagonal (Trap Bar)",
+                "tier": "B"
+              },
+              {
+                "name": "Stiff / RDL pesado com barra",
                 "tier": "S"
-              },
-              {
-                "name": "Agachamento Hack",
-                "tier": "S+"
               }
             ]
           }
@@ -1905,7 +1906,7 @@ const WEEK = {
           },
           {
             "heading": "Justificativa científica (acervo Jeff Nippard)",
-            "text": "Décimo primeiro colocado entre os 25 exercícios essenciais. Posicioná-lo como o segundo levantamento (ordem oficial SBD) concede 15 a 20 minutos de descanso para as pernas e para a lombar entre o Agachamento Livre e o Levantamento Terra.",
+            "text": "Décimo primeiro colocado entre os 25 exercícios essenciais. Posicioná-lo entre o Levantamento Terra e o Agachamento Livre concede 15 a 20 minutos de descanso para as pernas e para a lombar.",
             "linksLabel": "Vídeos de referência",
             "links": [
               {
@@ -1942,70 +1943,69 @@ const WEEK = {
         ]
       },
       {
-        "id": "levantamento-terra-convencional",
-        "name": "Levantamento terra convencional",
-        "nameEn": "Conventional Barbell Deadlift",
-        "tier": "B",
+        "id": "agachamento-livre-barra-alta-profundo",
+        "name": "Agachamento livre (barra alta, profundo)",
+        "nameEn": "High-Bar Barbell Back Squat",
+        "tier": "S",
         "must": true,
         "biSet": false,
         "intensityTechnique": null,
-        "warmupSets": "3 a 4 séries de rampa",
+        "warmupSets": "Rampa completa (4 a 5 séries)",
         "workingSets": 3,
-        "reps": "1×3–5 + 2×5",
+        "reps": "1×3–5 + 2×5–6",
         "earlySetRpe": null,
         "lastSetRpe": null,
-        "effort": "Top set: 3–5 reps @ 2 RIR · Back-off (-10%): 2 × 5 @ 2–3 RIR · Nunca leve até a falha",
-        "rest": "3–5 min",
-        "restSeconds": 240,
+        "effort": "Top set: 3–5 reps @ 1–2 RIR · Back-off (-10% a -15%): 2 × 5–6 @ 2 RIR · Pinos de segurança sempre",
+        "rest": "3–4 min",
+        "restSeconds": 210,
         "substitutes": [
           {
-            "name": "Levantamento terra sumô",
-            "tier": "B"
+            "name": "Agachamento barra baixa (Low-Bar, estilo competição)",
+            "tier": "A"
           },
           {
-            "name": "Levantamento terra na barra hexagonal (Trap Bar)",
-            "tier": "B"
-          },
-          {
-            "name": "Stiff / RDL pesado com barra",
+            "name": "Agachamento na Smith",
             "tier": "S"
+          },
+          {
+            "name": "Agachamento Hack",
+            "tier": "S+"
           }
         ],
         "sections": [
           {
             "heading": "Esforço por série (RIR = repetições em reserva)",
-            "text": "Top set: 3–5 reps @ 2 RIR · Back-off (-10%): 2 × 5 @ 2–3 RIR · Nunca leve até a falha"
+            "text": "Top set: 3–5 reps @ 1–2 RIR · Back-off (-10% a -15%): 2 × 5–6 @ 2 RIR · Pinos de segurança sempre"
           },
           {
             "heading": "Aquecimento específico",
-            "text": "3 a 4 séries de rampa"
+            "text": "Rampa completa (4 a 5 séries)"
           },
           {
             "heading": "Pontos de execução",
             "items": [
-              "Posicione a barra sobre o meio dos pés e encoste as canelas na barra sem rolá-la",
-              "Trave a coluna neutra, estufe o peito e tire a folga da barra (pull the slack) antes de arrancar do chão",
-              "Empurre o chão com os pés enquanto quadril e ombros sobem na mesma velocidade",
-              "Controle a descida para aproveitar o estímulo excêntrico em posteriores e glúteos",
-              "Use straps ou pegada mista/hook grip nas séries de trabalho"
+              "Apoie a barra no trapézio superior e mantenha o centro de massa sobre o meio do pé",
+              "Desça o mais fundo que sua mobilidade confortável permitir; maior profundidade recruta mais quadríceps e glúteos",
+              "Permita que os joelhos avancem naturalmente à frente da ponta dos pés",
+              "Inspire fundo (bracing 360°) antes de iniciar cada descida"
             ]
           },
           {
             "heading": "Justificativa científica (acervo Jeff Nippard)",
-            "text": "Décimo quarto entre os 25 exercícios essenciais. Entra no ponto biomecanicamente ideal da semana: como segundo estímulo pesado de posteriores, glúteos e eretores (96 horas após o Stiff/RDL de segunda) e seguido por 48 horas livres no fim de semana.",
+            "text": "Eleito pelo Jeff o número 1 absoluto dos 25 exercícios essenciais (\"o rei\"). Entra depois do Supino, com pernas e lombar já recuperadas do Levantamento Terra, e entrega o segundo estímulo pesado da semana para quadríceps e glúteos.",
             "linksLabel": "Vídeos de referência",
             "links": [
+              {
+                "href": "https://youtu.be/kIXcoivzGf8",
+                "label": "Melhores e piores de quadríceps"
+              },
               {
                 "href": "https://youtu.be/S6rqpxVGKZ4",
                 "label": "Os únicos 25 exercícios que você precisa"
               },
               {
-                "href": "https://youtu.be/jLvqKgW-_G8",
-                "label": "Melhores e piores exercícios de costas"
-              },
-              {
-                "href": "https://youtu.be/3ryh7PNhz3E",
-                "label": "Melhores e piores de glúteo"
+                "href": "https://youtu.be/pi0PQZFFo4A",
+                "label": "Science-based lifting is over"
               }
             ]
           },
@@ -2013,16 +2013,16 @@ const WEEK = {
             "heading": "Substituições equivalentes",
             "pairs": [
               {
-                "name": "Levantamento terra sumô",
-                "tier": "B"
+                "name": "Agachamento barra baixa (Low-Bar, estilo competição)",
+                "tier": "A"
               },
               {
-                "name": "Levantamento terra na barra hexagonal (Trap Bar)",
-                "tier": "B"
-              },
-              {
-                "name": "Stiff / RDL pesado com barra",
+                "name": "Agachamento na Smith",
                 "tier": "S"
+              },
+              {
+                "name": "Agachamento Hack",
+                "tier": "S+"
               }
             ]
           }

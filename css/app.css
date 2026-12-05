@@ -864,7 +864,10 @@ nav button svg { width: 22px; height: 22px; stroke-width: 1.75; }
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.25s var(--ease), transform 0.25s var(--ease), visibility 0.25s;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+  transition: opacity 0.25s var(--ease), visibility 0.25s;
 }
 .rest-toast.show {
   opacity: 1;
@@ -872,12 +875,37 @@ nav button svg { width: 22px; height: 22px; stroke-width: 1.75; }
   pointer-events: auto;
   transform: translateX(-50%) translateY(0);
 }
+.rest-toast.is-placed,
+.rest-toast.is-placed.show {
+  bottom: auto;
+  transform: none;
+}
+.rest-toast.dragging {
+  cursor: grabbing;
+  transition: none;
+}
+.rest-toast button {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.rest-toast-grip {
+  width: 36px;
+  height: 4px;
+  border-radius: 99px;
+  background: var(--border-strong);
+  margin: 0 auto 8px;
+}
 .rest-toast-label {
   font-size: 0.75rem;
   font-weight: 600;
   color: var(--text-secondary);
   letter-spacing: 0.04em;
   text-transform: uppercase;
+}
+.rest-toast-hint {
+  margin: 2px 0 0;
+  font-size: 0.6875rem;
+  color: var(--text-secondary);
 }
 .rest-toast-value {
   font-family: var(--font-display);

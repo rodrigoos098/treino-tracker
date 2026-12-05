@@ -1,5 +1,10 @@
 import { state } from './store.js';
-import { collectLogSessions } from './performed.js';
+import { collectLogSessions, entryCountsForPr } from './performed.js';
+import {
+  askRestNotificationPermission, beginRestNotification, dismissRestNotification,
+  finishRestNotification, noteRestBackgrounded, noteRestForegrounded, syncRestNotification
+} from './rest-notify.js';
+import { pinRestToast } from './ui/rest-overlay.js';
 import { epley1RM, todayISO } from './utils.js';
 import { getWorkoutPlan, shortWorkoutName } from './plan.js';
 
@@ -88,11 +93,22 @@ function notifyRestDone() {
   if (state.cfg.vibrate && navigator.vibrate) {
     try { navigator.vibrate([120, 60, 120]); } catch { /* ignore */ }
   }
-  if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
-    try {
-      new Notification('Descanso finalizado', { body: 'Hora da próxima série', silent: false });
-    } catch { /* ignore */ }
+  finishRestNotification();
+}
+
+function onRestVisibility() {
+  if (typeof document === 'undefined') return;
+  if (document.visibilityState === 'visible') {
+    noteRestForegrounded();
+    return;
   }
+  if (!activeSession.restEndsAt) return;
+  noteRestBackgrounded();
+  syncRestNotification(getRestRemainingSec(), { force: true });
+}
+
+if (typeof document !== 'undefined') {
+  document.addEventListener('visibilitychange', onRestVisibility);
 }
 
 export function onRestTick(cb) {
@@ -115,6 +131,11 @@ export function syncRestToast() {
   if (rem > 0) {
     el.hidden = false;
     el.classList.add('show');
+    if (!el.classList.contains('is-placed')) {
+      requestAnimationFrame(() => {
+        if (!el.hidden) pinRestToast(el);
+      });
+    }
   } else {
     el.classList.remove('show');
     el.hidden = true;
@@ -126,11 +147,16 @@ export function startRestTimer(seconds, onDone) {
   stopRestTimer(false);
   activeSession.restEndsAt = Date.now() + secs * 1000;
   syncRestToast();
+  beginRestNotification();
+  askRestNotificationPermission(() => {
+    if (activeSession.restEndsAt) syncRestNotification(getRestRemainingSec(), { force: true });
+  });
   activeSession.restIntervalId = setInterval(() => {
     const remaining = Math.max(0, Math.ceil((activeSession.restEndsAt - Date.now()) / 1000));
     if (restTickCallback) restTickCallback(remaining);
     const valueEl = document.getElementById('rest-timer-value');
     if (valueEl) valueEl.textContent = formatDuration(remaining);
+    syncRestNotification(remaining);
     if (remaining <= 0) {
       stopRestTimer(false);
       activeSession.restEndsAt = null;
@@ -155,7 +181,10 @@ export function stopRestTimer(clearEndsAt = true) {
     clearInterval(activeSession.restIntervalId);
     activeSession.restIntervalId = null;
   }
-  if (clearEndsAt) activeSession.restEndsAt = null;
+  if (clearEndsAt) {
+    activeSession.restEndsAt = null;
+    dismissRestNotification();
+  }
   syncRestToast();
 }
 
@@ -220,7 +249,8 @@ export function detectPRs(exerciseId, sets, performedKey) {
   })();
   const bodyweight = !!ex?.bodyweight;
   const current = sessionMetrics(sets, bodyweight);
-  const history = collectLogSessions(state.logs, performedKey || exerciseId);
+  const history = collectLogSessions(state.logs, performedKey || exerciseId)
+    .filter(s => entryCountsForPr(s, state.cfg));
   const prs = [];
   const u = unitLabel();
 

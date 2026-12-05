@@ -21,6 +21,8 @@ import {
 import { workingSets } from '../performed.js';
 import { restartCardHtml } from './cycle.js';
 import { getExerciseStats } from '../charts.js';
+import { confirmClearExercisePr } from './pr-actions.js';
+import { bindRestToastDrag } from './rest-overlay.js';
 
 function unit() { return state.cfg.unit || 'kg'; }
 
@@ -43,6 +45,7 @@ const ICON_CHEVRON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none
 function compareLine(ex) {
   const stats = getExerciseStats(currentPerformed(ex).key);
   if (!stats) return 'Sem histórico';
+  if (!stats.hasPr) return stats.prCleared ? 'Sem recorde (apagado)' : 'Sem recorde';
   if (stats.bodyweight) {
     return 'Melhor: ' + stats.bestReps + ' reps';
   }
@@ -111,21 +114,37 @@ function showPrRecap(hits) {
   if (closeBtn) closeBtn.onclick = closeModal;
 }
 
-function showCompareModal(ex) {
+function showCompareModal(ex, onRenderAll) {
   const performed = currentPerformed(ex);
   const stats = getExerciseStats(performed.key);
   if (!stats) return;
   const same = stats.bestSession?.date && stats.bestSession.date === stats.lastSession?.date;
   const lastTitle = same ? 'Última sessão (também é a melhor)' : 'Última sessão';
+  const clearedNote = !stats.hasPr && stats.prCleared
+    ? '<p class="subtitle" style="margin-bottom:12px">Recorde apagado. A próxima sessão define um novo. A última carga continua abaixo.</p>'
+    : '';
+  const clearBtn = stats.hasPr
+    ? '<button type="button" class="btn btn-danger btn-block" id="compare-clear-pr" style="margin-top:12px">Apagar recorde</button>'
+    : '';
   openModal(
     '<h3>' + esc(performed.name) + '</h3>' +
     '<p class="subtitle" style="margin-bottom:12px">Melhor sessão vs última sessão</p>' +
-    compareBlock('Melhor sessão', stats.bestSession, stats.bestSet?.index ?? -1, stats.bodyweight) +
+    clearedNote +
+    (stats.hasPr
+      ? compareBlock('Melhor sessão', stats.bestSession, stats.bestSet?.index ?? -1, stats.bodyweight)
+      : '<div class="compare-block"><div class="compare-block-kicker">Melhor sessão</div><div class="exercise-meta">Sem recorde</div></div>') +
     compareBlock(lastTitle, stats.lastSession, same ? (stats.bestSet?.index ?? -1) : -1, stats.bodyweight) +
-    '<button class="btn btn-secondary btn-block" id="compare-close" style="margin-top:12px">Fechar</button>'
+    clearBtn +
+    '<button type="button" class="btn btn-secondary btn-block" id="compare-close" style="margin-top:8px">Fechar</button>'
   );
   const closeBtn = document.getElementById('compare-close');
   if (closeBtn) closeBtn.onclick = closeModal;
+  const clear = document.getElementById('compare-clear-pr');
+  if (clear) {
+    clear.onclick = () => confirmClearExercisePr(performed.key, performed.name, () => {
+      if (onRenderAll) onRenderAll();
+    });
+  }
 }
 
 function progressionHint(ex, draft) {
@@ -315,9 +334,6 @@ export async function handleStartSession() {
   const dayPlan = getWorkoutPlan(state.selectedWorkout);
   if (!dayPlan || dayPlan.isRest) return;
   await startSession(dayPlan.id);
-  if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
-    try { Notification.requestPermission(); } catch { /* ignore */ }
-  }
   hapticIfEnabled();
   toast('Sessão iniciada');
   renderHoje();
@@ -365,7 +381,8 @@ export async function handleSaveSession() {
       sets,
       performedName: performed.name,
       performedKey: performed.key,
-      substituteIndex: performed.substituteIndex
+      substituteIndex: performed.substituteIndex,
+      loggedAt: Date.now()
     };
     if (idx >= 0) state.logs[ex.id][idx] = entry;
     else state.logs[ex.id].push(entry);
@@ -457,6 +474,7 @@ export function bindHojeEvents(root, { onRenderAll }) {
   if (restToast && !restToast.dataset.bound) {
     restToast.dataset.bound = '1';
     restToast.addEventListener('click', handleRestToastClick);
+    bindRestToastDrag(restToast);
   }
 
   root.addEventListener('click', async (e) => {
@@ -513,7 +531,7 @@ export function bindHojeEvents(root, { onRenderAll }) {
     const ex = exId ? findExInDay(dayPlan, exId) : null;
 
     if (action === 'compare-best' && ex) {
-      showCompareModal(ex);
+      showCompareModal(ex, onRenderAll);
       return;
     }
     if (action === 'toggle-done' && key) {

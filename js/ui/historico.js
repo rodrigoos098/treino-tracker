@@ -1,6 +1,8 @@
-import { state } from '../store.js';
-import { pageHeader, formatDate, esc, escAttr, openModal, closeModal, todayISO } from '../utils.js';
+import { state, saveLogs, saveSessions } from '../store.js';
+import { pageHeader, formatDate, esc, escAttr, openModal, closeModal, todayISO, toast } from '../utils.js';
 import { formatDuration } from '../session.js';
+import { reconcileLogsAfterSessionRemoval } from '../performed.js';
+import { getWorkoutPlan, isDraftUntouched, seedDraftFromLast } from '../plan.js';
 
 function localISO(d) {
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -39,7 +41,69 @@ function streakDays() {
   return streak;
 }
 
-function showSessionDetail(session) {
+function draftEchoesSnapshot(draft, sets) {
+  const rows = (draft || []).filter(s => !s.warmup);
+  const snap = (sets || []).filter(s => !s.warmup);
+  if (!rows.length) return true;
+  return rows.every((row, i) => {
+    const src = snap[i];
+    const repsEmpty = row.reps === '' || row.reps == null;
+    const kgEmpty = row.kg === '' || row.kg == null;
+    if (!src) return repsEmpty && kgEmpty && !row.done && !row.note && (row.rpe === '' || row.rpe == null);
+    const sameKg = String(row.kg ?? '') === String(src.kg ?? '');
+    const sameReps = String(row.reps ?? '') === String(src.reps ?? '');
+    const sameDone = !!row.done === !!src.done;
+    return sameKg && sameReps && sameDone && !row.note;
+  });
+}
+
+function refreshDraftsAfterRemoval(removed) {
+  const snaps = new Map((removed?.exercises || []).filter(ex => ex?.id).map(ex => [ex.id, ex]));
+  Object.keys(state.draftSets || {}).forEach(key => {
+    const parts = key.split('::');
+    if (parts.length < 3) return;
+    const dayId = parts[1];
+    const exId = parts.slice(2).join('::');
+    const draft = state.draftSets[key];
+    const snap = snaps.get(exId);
+    const stale = isDraftUntouched(draft) || (snap && draftEchoesSnapshot(draft, snap.sets));
+    if (!stale) return;
+    const day = getWorkoutPlan(dayId);
+    const ex = (day?.exercises || []).find(item => item.id === exId);
+    if (ex) seedDraftFromLast(dayId, ex);
+  });
+}
+
+async function deleteSession(session, onRenderAll) {
+  const sessions = state.sessions || [];
+  const idx = sessions.findIndex(s => s === session || (session?.id && s.id === session.id));
+  if (idx < 0) return;
+  const [removed] = sessions.splice(idx, 1);
+  reconcileLogsAfterSessionRemoval(state.logs, sessions, removed);
+  await Promise.all([saveSessions(), saveLogs()]);
+  refreshDraftsAfterRemoval(removed);
+  closeModal();
+  toast('Sessão apagada');
+  if (onRenderAll) onRenderAll();
+  else renderHistorico();
+}
+
+function confirmDeleteSession(session, onRenderAll) {
+  const when = session?.date ? formatDate(session.date) : 'esta sessão';
+  openModal(
+    '<h3>Apagar sessão?</h3>' +
+    '<p class="subtitle" style="margin-bottom:12px">A sessão de ' + esc(when) +
+    ' sai do histórico. Volume, última carga e recordes passam a usar só o que restou. As outras sessões não mudam.</p>' +
+    '<button type="button" class="btn btn-danger btn-block" id="hist-delete-confirm">Apagar sessão</button>' +
+    '<button type="button" class="btn btn-secondary btn-block" id="hist-delete-cancel" style="margin-top:8px">Cancelar</button>'
+  );
+  const cancel = document.getElementById('hist-delete-cancel');
+  const confirm = document.getElementById('hist-delete-confirm');
+  if (cancel) cancel.onclick = () => showSessionDetail(session, onRenderAll);
+  if (confirm) confirm.onclick = () => deleteSession(session, onRenderAll);
+}
+
+function showSessionDetail(session, onRenderAll) {
   const sets = (session.exercises || []).map(ex => {
     const lines = (ex.sets || []).map((s, i) => {
       const parts = ['#' + (i + 1)];
@@ -60,8 +124,12 @@ function showSessionDetail(session) {
     (session.durationMin || Math.round((session.durationSec || 0) / 60)) + ' min · ' +
     (session.totalVolume || 0) + ' ' + (state.cfg.unit || 'kg') + '</p>' +
     (sets || '<div class="empty-state">Sem detalhes de exercícios</div>') +
-    '<button class="btn btn-secondary btn-block" id="hist-close" style="margin-top:12px">Fechar</button>');
-  document.getElementById('hist-close').onclick = closeModal;
+    '<button type="button" class="btn btn-danger btn-block" id="hist-delete" style="margin-top:12px">Apagar sessão</button>' +
+    '<button type="button" class="btn btn-secondary btn-block" id="hist-close" style="margin-top:8px">Fechar</button>');
+  const closeBtn = document.getElementById('hist-close');
+  const deleteBtn = document.getElementById('hist-delete');
+  if (closeBtn) closeBtn.onclick = closeModal;
+  if (deleteBtn) deleteBtn.onclick = () => confirmDeleteSession(session, onRenderAll);
 }
 
 export function renderHistorico() {
@@ -96,11 +164,11 @@ export function renderHistorico() {
     '</div>' + list;
 }
 
-export function bindHistoricoEvents(root) {
+export function bindHistoricoEvents(root, { onRenderAll } = {}) {
   root.addEventListener('click', (e) => {
     const item = e.target.closest('[data-session]');
     if (!item) return;
     const session = (state.sessions || []).find(s => s.id === item.dataset.session);
-    if (session) showSessionDetail(session);
+    if (session) showSessionDetail(session, onRenderAll);
   });
 }

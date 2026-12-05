@@ -108,8 +108,8 @@ async function init() {
   bindModal();
   bindHojeEvents(document.getElementById('screen-hoje'), { onRenderAll });
   bindPlanoEvents(document.getElementById('screen-plano'), { onRenderAll });
-  bindEvolucaoEvents(document.getElementById('screen-evolucao'));
-  bindHistoricoEvents(document.getElementById('screen-historico'));
+  bindEvolucaoEvents(document.getElementById('screen-evolucao'), { onRenderAll });
+  bindHistoricoEvents(document.getElementById('screen-historico'), { onRenderAll });
   bindConfigEvents(document.getElementById('screen-config'), { onRenderAll });
 
   renderAll();

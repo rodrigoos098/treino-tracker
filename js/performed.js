@@ -270,4 +270,101 @@ export function analyzePerformedSessions(sessions, bodyweight) {
   };
 }
 
+export function setsSignature(sets) {
+  return JSON.stringify((sets || []).map(s => ({
+    k: s.kg == null || s.kg === '' ? null : Number(s.kg),
+    r: Number(s.reps) || 0,
+    w: !!s.warmup,
+    e: s.rpe == null || s.rpe === '' ? null : Number(s.rpe),
+    n: s.note || ''
+  })));
+}
+
+export function prResetAt(cfg, performedKey) {
+  const map = cfg?.prResets;
+  if (!performedKey || !map || typeof map !== 'object' || Array.isArray(map)) return 0;
+  const n = Number(map[performedKey]);
+  return Number.isFinite(n) && n > 0 ? n : 0;
+}
+
+/** Legacy rows have no loggedAt, so a reset ignores them. Rows saved after the reset count. */
+export function entryCountsForPr(entry, cfg) {
+  const key = entry?.performedKey || entry?.slotId;
+  if (!key) return true;
+  const resetAt = prResetAt(cfg, key);
+  if (!resetAt) return true;
+  return Number(entry?.loggedAt) > resetAt;
+}
+
+export function clearExercisePr(cfg, performedKey, at = Date.now()) {
+  if (!cfg || !performedKey) return false;
+  if (!cfg.prResets || typeof cfg.prResets !== 'object' || Array.isArray(cfg.prResets)) {
+    cfg.prResets = {};
+  }
+  cfg.prResets[performedKey] = at;
+  return true;
+}
+
+function restoredLogEntry(date, snap, loggedAt) {
+  return {
+    date,
+    sets: snap.sets || [],
+    performedName: snap.name,
+    performedKey: snap.performedKey,
+    substituteIndex: snap.substituteIndex ?? null,
+    loggedAt: Number(loggedAt) || Date.now()
+  };
+}
+
+/**
+ * Drop log rows that belong to a removed session and restore the previous
+ * same-day snapshot when another session still owns that exercise.
+ * Other exercises and unrelated days stay put.
+ */
+export function reconcileLogsAfterSessionRemoval(logs, remainingSessions, removed) {
+  if (!logs || !removed) return false;
+  let changed = false;
+  const date = removed.date;
+  for (const snap of removed.exercises || []) {
+    const slotId = snap?.id;
+    if (!slotId) continue;
+    const others = (remainingSessions || []).filter(s =>
+      s && s.date === date && (s.exercises || []).some(e => e && e.id === slotId)
+    );
+    const hadArray = Array.isArray(logs[slotId]);
+    if (!hadArray && !others.length) continue;
+    if (!hadArray) logs[slotId] = [];
+    const entries = logs[slotId];
+    const idx = entries.findIndex(e => e && e.date === date);
+    const log = idx >= 0 ? entries[idx] : null;
+    const removedSig = setsSignature(snap.sets);
+    const logMatchesRemoved = !!(log && setsSignature(log.sets) === removedSig);
+    const owner = log && others.find(s => {
+      const other = (s.exercises || []).find(e => e && e.id === slotId);
+      return other && setsSignature(other.sets) === setsSignature(log.sets);
+    });
+    if (owner) continue;
+
+    if (!others.length) {
+      if (log && logMatchesRemoved) {
+        entries.splice(idx, 1);
+        if (!entries.length) delete logs[slotId];
+        changed = true;
+      }
+      continue;
+    }
+
+    if (log && !logMatchesRemoved) continue;
+
+    const latest = others.slice().sort((a, b) => (Number(b.endedAt) || 0) - (Number(a.endedAt) || 0))[0];
+    const other = (latest.exercises || []).find(e => e && e.id === slotId);
+    if (!other) continue;
+    const restored = restoredLogEntry(date, other, latest.endedAt || latest.startedAt);
+    if (idx >= 0) entries[idx] = restored;
+    else entries.push(restored);
+    changed = true;
+  }
+  return changed;
+}
+
 export { workingSets };
