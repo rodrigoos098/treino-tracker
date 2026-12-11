@@ -2,15 +2,15 @@
 
 PWA pessoal para acompanhar treinos (PPL/UL ou planos custom). Registra reps, carga, RPE e notas; salva no dispositivo (IndexedDB + localStorage) e mostra evolução. Funciona offline após a primeira visita.
 
-## Funcionalidades (v2)
+## Funcionalidades
 
-- **Hoje** — sessão ativa com timer de descanso, check por série, steppers +/−, warm-up, copiar série, PR toast e sugestão de progressão
-- **Plano** — CRUD de treinos e exercícios, reordenação e alternativas
+- **Hoje** — sessão com cronômetro, descanso com som e vibração, check por série, steppers +/−, pills de RIR, referência da série anterior, nota do exercício para a semana seguinte, calculadora de rampa e anilhas, PR e sugestão de progressão (hipertrofia e top set do Powerlift)
+- **Programa** — Powerbuilding 4+1 somente leitura, com consulta do caderno
 - **Evolução** — gráficos com filtro 30d / 90d / tudo e marcadores de PR
-- **Histórico** — lista de sessões com duração, volume e resumo semanal
-- **Config** — tema, descanso padrão, vibração, wake lock, backup JSON e lembrete semanal
+- **Histórico** — sessões, resumo semanal e checklist dos dias (Legs, Push, Pull, Power, Arms +)
+- **Config** — tema, descanso padrão, vibração, som, wake lock, backup JSON e lembrete semanal
 
-Rotação dinâmica: após salvar um treino, a próxima abertura sugere o próximo plano da sequência (não amarra a dia da semana).
+O rascunho da sessão ativa fica em `tt_active_draft_v1` (separado das chaves de histórico) e volta depois de um reload. A rotação avança ao salvar o dia programado.
 
 ## Uso local
 
@@ -41,7 +41,7 @@ Use **Config → Exportar backup** periodicamente. Há lembrete se o último exp
 
 ## Plano padrão
 
-Push → Pull → Legs → Upper → Lower (editável na aba Plano).
+Powerbuilding 4+1: Legs, Push, Pull e Powerlift Day (sexta), mais o Dia 5 opcional Arms & Yoke. Na hipertrofia, 1 rampa (8/6/4/2) e 2 séries válidas. No Powerlift, top set `1×3–5` (ou a faixa da semana) mais back-off. A aba Consulta abre o caderno, e a calculadora de rampa/anilhas fica no card do exercício.
 
 ## Estrutura
 

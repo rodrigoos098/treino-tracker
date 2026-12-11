@@ -24,6 +24,7 @@ const DEFAULT_CFG = {
   lastWorkoutId: null,
   restSeconds: 90,
   vibrate: true,
+  restSound: true,
   lastBackupAt: null,
   wakeLock: true,
   currentWeek: 1,
@@ -51,7 +52,9 @@ export const state = {
   chartPeriod: 90,
   draftSets: {},
   /** session-only substitute override: { [exId]: substituteIndex|null } */
-  substituteChoice: {}
+  substituteChoice: {},
+  /** optional note for the next time this exercise shows up in Hoje: { [exId]: string } */
+  exerciseNotes: {}
 };
 
 let dbPromise = null;
@@ -416,6 +419,7 @@ export function saveActiveDraft(sessionSnapshot = null) {
       selectedWorkout: state.selectedWorkout,
       draftSets: state.draftSets,
       substituteChoice: state.substituteChoice,
+      exerciseNotes: state.exerciseNotes,
       activeSession: sessionSnapshot
     };
     localStorage.setItem(ACTIVE_DRAFT_KEY, JSON.stringify(payload));
@@ -441,7 +445,7 @@ export function loadActiveDraft() {
   }
   const parsed = safeParse(raw, null);
   if (!parsed || typeof parsed !== 'object') return null;
-  if (parsed.savedAt && Date.now() - parsed.savedAt > ACTIVE_DRAFT_TTL_MS) {
+  if (typeof parsed.savedAt !== 'number' || Date.now() - parsed.savedAt > ACTIVE_DRAFT_TTL_MS) {
     clearActiveDraft();
     return null;
   }

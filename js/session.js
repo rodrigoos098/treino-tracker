@@ -1,4 +1,4 @@
-import { state } from './store.js';
+import { state, saveActiveDraft } from './store.js';
 import { collectLogSessions, entryCountsForPr } from './performed.js';
 import {
   askRestNotificationPermission, beginRestNotification, dismissRestNotification,
@@ -62,28 +62,32 @@ function reacquireWakeLock() {
   });
 }
 
-/** Wake Lock needs a user gesture. After a reload the restored session waits for the next tap. */
-function armWakeLockOnGesture() {
+/** Wake Lock and Web Audio need a user gesture. The next tap covers a restored session. */
+export function armForegroundGestures() {
   if (typeof document === 'undefined' || document.documentElement.dataset.wakeGesture) return;
   document.documentElement.dataset.wakeGesture = '1';
   const once = () => {
     document.removeEventListener('pointerdown', once, true);
     reacquireWakeLock();
+    unlockAudio();
   };
   document.addEventListener('pointerdown', once, true);
 }
 
 export async function restoreActiveSession(snap) {
-  if (!snap || typeof snap !== 'object' || !snap.startedAt) return;
-  activeSession.workoutId = snap.workoutId || null;
-  activeSession.startedAt = Number(snap.startedAt) || null;
-  if (!activeSession.startedAt) return;
-  activeSession.restEndsAt = null;
+  if (!snap || typeof snap !== 'object') return;
+  if (snap.startedAt) {
+    activeSession.workoutId = snap.workoutId || null;
+    activeSession.startedAt = Number(snap.startedAt) || null;
+    if (!activeSession.startedAt) activeSession.workoutId = null;
+  }
   if (snap.restEndsAt && Number(snap.restEndsAt) > Date.now()) {
     startRestTimer(Math.ceil((Number(snap.restEndsAt) - Date.now()) / 1000));
   }
-  reacquireWakeLock();
-  armWakeLockOnGesture();
+  if (activeSession.startedAt) {
+    reacquireWakeLock();
+    armForegroundGestures();
+  }
 }
 
 async function requestWakeLock() {
@@ -112,13 +116,15 @@ async function releaseWakeLock() {
   }
 }
 
-export async function startSession(workoutId) {
-  stopRestTimer();
+export async function startSession(workoutId, opts = {}) {
+  const keepRest = !!(opts.preserveRest && activeSession.restEndsAt && activeSession.restEndsAt > Date.now());
+  if (!keepRest) stopRestTimer();
   await releaseWakeLock();
   activeSession.workoutId = workoutId;
   activeSession.startedAt = Date.now();
-  activeSession.restEndsAt = null;
+  if (!keepRest) activeSession.restEndsAt = null;
   activeSession.wakeLock = await requestWakeLock();
+  unlockAudio();
   return activeSession;
 }
 
@@ -143,10 +149,58 @@ export function getSessionDurationSec() {
   return Math.max(0, Math.floor((Date.now() - activeSession.startedAt) / 1000));
 }
 
+let audioCtx = null;
+
+export function unlockAudio() {
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    if (!audioCtx) audioCtx = new Ctx();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const buffer = audioCtx.createBuffer(1, 1, 22050);
+    const src = audioCtx.createBufferSource();
+    src.buffer = buffer;
+    src.connect(audioCtx.destination);
+    src.start(0);
+  } catch {
+    /* ignore */
+  }
+}
+
+async function persistLiveSession() {
+  saveActiveDraft(getActiveSessionSnapshot());
+}
+
+async function playRestBeep() {
+  if (state.cfg.restSound === false) return;
+  try {
+    unlockAudio();
+    if (!audioCtx) return;
+    if (audioCtx.state === 'suspended') await audioCtx.resume();
+    const now = audioCtx.currentTime;
+    [0, 0.22].forEach((offset, idx) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = idx === 0 ? 880 : 1175;
+      gain.gain.setValueAtTime(0.001, now + offset);
+      gain.gain.exponentialRampToValueAtTime(0.18, now + offset + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.16);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now + offset);
+      osc.stop(now + offset + 0.18);
+    });
+  } catch {
+    /* ignore */
+  }
+}
+
 function notifyRestDone() {
   if (state.cfg.vibrate && navigator.vibrate) {
     try { navigator.vibrate([120, 60, 120]); } catch { /* ignore */ }
   }
+  playRestBeep();
   finishRestNotification();
 }
 
@@ -200,6 +254,7 @@ export function syncRestToast() {
 
 export function startRestTimer(seconds, onDone) {
   const secs = Math.max(1, Number(seconds) || state.cfg.restSeconds || 90);
+  unlockAudio();
   stopRestTimer(false);
   activeSession.restEndsAt = Date.now() + secs * 1000;
   syncRestToast();
@@ -214,21 +269,24 @@ export function startRestTimer(seconds, onDone) {
     if (valueEl) valueEl.textContent = formatDuration(remaining);
     syncRestNotification(remaining);
     if (remaining <= 0) {
-      stopRestTimer(false);
       activeSession.restEndsAt = null;
+      stopRestTimer(false);
       syncRestToast();
+      persistLiveSession();
       notifyRestDone();
       if (restTickCallback) restTickCallback(0);
       if (typeof onDone === 'function') onDone();
     }
   }, 250);
   if (restTickCallback) restTickCallback(secs);
+  persistLiveSession();
   return secs;
 }
 
 export function skipRest() {
   stopRestTimer();
   syncRestToast();
+  persistLiveSession();
   if (restTickCallback) restTickCallback(0);
 }
 

@@ -270,11 +270,48 @@ export function isDraftUntouched(draft) {
   );
 }
 
+function sessionHasWork(entry) {
+  return (entry?.sets || []).some(s => !s.warmup && Number(s.reps) > 0);
+}
+
 function lastSessionForPerformed(ex) {
   const { key } = currentPerformed(ex);
   const sessions = collectLogSessions(state.logs, key);
-  if (!sessions.length) return null;
-  return sessions[sessions.length - 1];
+  for (let i = sessions.length - 1; i >= 0; i--) {
+    if (sessionHasWork(sessions[i])) return sessions[i];
+  }
+  return null;
+}
+
+/** Working sets from the last real session of the movement being performed. */
+export function getLastWorkingSets(ex) {
+  const last = lastSessionForPerformed(ex);
+  return (last?.sets || []).filter(s => !s.warmup && Number(s.reps) > 0);
+}
+
+/**
+ * Note to show the next time this exercise slot appears in Hoje.
+ * Uses the immediately previous session (not an older one) and hides after today's log exists.
+ * Also surfaces per-set notes already stored on that session.
+ */
+export function previousExerciseNote(ex) {
+  const entries = state.logs?.[ex?.id];
+  if (!Array.isArray(entries) || !entries.length) return null;
+  const today = todayISO();
+  if (entries.some(e => e && e.date === today)) return null;
+  const prev = [...entries].reverse().find(e => e && e.date && e.date < today);
+  if (!prev) return null;
+  const exerciseNote = String(prev.exerciseNote || '').trim();
+  const setNotes = [];
+  let n = 0;
+  (prev.sets || []).forEach(s => {
+    if (!s || s.warmup) return;
+    n += 1;
+    const note = String(s.note || '').trim();
+    if (note) setNotes.push({ n, note });
+  });
+  if (!exerciseNote && !setNotes.length) return null;
+  return { exerciseNote, setNotes };
 }
 
 export function seedDraftFromLast(dayId, ex) {
@@ -286,7 +323,8 @@ export function seedDraftFromLast(dayId, ex) {
   const todayKey = todayLog
     ? (todayLog.performedKey || performedFromChoice(state.plan, ex, todayLog.substituteIndex).key)
     : null;
-  if (todayLog && todayKey === performedKey) {
+  const todayHasWork = sessionHasWork(todayLog);
+  if (todayLog && todayKey === performedKey && todayHasWork) {
     state.draftSets[key] = todayLog.sets
       .filter(s => !s.warmup)
       .map(s => ({

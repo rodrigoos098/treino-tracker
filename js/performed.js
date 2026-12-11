@@ -312,6 +312,7 @@ function restoredLogEntry(date, snap, loggedAt) {
     performedName: snap.name,
     performedKey: snap.performedKey,
     substituteIndex: snap.substituteIndex ?? null,
+    exerciseNote: snap.exerciseNote || undefined,
     loggedAt: Number(loggedAt) || Date.now()
   };
 }

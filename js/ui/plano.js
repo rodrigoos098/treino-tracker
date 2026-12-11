@@ -63,7 +63,7 @@ export function renderPlano() {
   const jumpBtn = '<button class="btn btn-primary btn-block" id="jump-week-day" style="margin-top:12px">' +
     'Treinar este dia (ir para Semana ' + week + ' · ' + esc(dayLabel(dayId)) + ')</button>';
 
-  el.innerHTML = pageHeader('Programa', (state.plan?.name || 'Powerbuilding · 4 dias') + ' · somente leitura') +
+  el.innerHTML = pageHeader('Programa', (state.plan?.name || 'Powerbuilding · 4+1 dias') + ' · somente leitura') +
     restartCardHtml() +
     '<button type="button" class="btn btn-secondary btn-block consulta-entry" id="open-consulta">Consulta do caderno</button>' +
     '<div class="program-nav">' +

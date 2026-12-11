@@ -1,4 +1,4 @@
-const CACHE = 'tt-v20';
+const CACHE = 'tt-v21';
 const ASSETS = [
   './',
   './index.html',

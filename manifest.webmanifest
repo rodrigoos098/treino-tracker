@@ -1,7 +1,7 @@
 {
-  "name": "Powerbuilding · 4 dias",
+  "name": "Powerbuilding · 4+1 dias",
   "short_name": "Treino",
-  "description": "Tracker do plano Powerbuilding de 4 dias, com consulta do caderno completo.",
+  "description": "Tracker do plano Powerbuilding de 4+1 dias, com Dia 5 opcional (Arms & Yoke) e consulta do caderno completo.",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#090b0f",

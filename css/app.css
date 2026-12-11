@@ -823,7 +823,7 @@ nav button svg { width: 22px; height: 22px; stroke-width: 1.75; }
 
 /* Session bar */
 .session-bar {
-  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  display: flex; flex-direction: column; align-items: stretch; justify-content: space-between; gap: 10px;
   padding: 14px 16px; margin-bottom: 14px;
   background:
     linear-gradient(135deg, rgba(249,115,22,0.08), transparent 55%),
@@ -844,6 +844,32 @@ nav button svg { width: 22px; height: 22px; stroke-width: 1.75; }
   font-variant-numeric: tabular-nums;
   color: var(--accent);
   letter-spacing: 0.02em;
+}
+.session-bar-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 52px;
+}
+.session-progress-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.session-progress {
+  height: 4px;
+  border-radius: 99px;
+  background: var(--surface3);
+  overflow: hidden;
+}
+.session-progress-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: var(--accent);
+  width: 0;
+  transition: width 0.2s var(--ease);
 }
 .session-meta { font-size: 0.75rem; color: var(--text-secondary); }
 .rest-toast {
@@ -1226,4 +1252,121 @@ nav button svg { width: 22px; height: 22px; stroke-width: 1.75; }
 .pr-recap-new {
   color: var(--accent);
   font-weight: 700;
+}
+
+.set-row-id { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.set-prev {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.rir-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.rir-pill {
+  flex: 1 1 calc(50% - 6px);
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: 99px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-family: var(--font);
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform var(--press-duration) var(--ease), background 0.15s var(--ease), color 0.15s var(--ease);
+}
+.rir-pill:active { transform: scale(0.97); }
+.rir-pill.active {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent);
+}
+.prev-note {
+  margin: 10px 0;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-glow);
+  border: 1px solid rgba(249, 115, 22, 0.45);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.prev-note-kicker {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+.prev-note-text {
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.prev-note-set {
+  font-size: 0.875rem;
+  font-weight: 600;
+  margin-top: 4px;
+}
+.exercise-note-field { margin: 8px 0 12px; }
+.ramp-modes { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 12px; }
+.ramp-steps { display: flex; flex-direction: column; gap: 8px; }
+.ramp-step {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface2);
+}
+.ramp-step-top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.ramp-kg {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.ramp-meta, .ramp-plates {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.ramp-target-plates {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--surface2);
+  border: 1px solid var(--border);
+}
+.week-check { margin: 0 0 14px; }
+.week-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.week-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 12px;
+  min-height: 44px;
+  border-radius: 99px;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.week-chip.done {
+  background: var(--success-glow);
+  color: var(--success);
+  border-color: rgba(34, 197, 94, 0.45);
+}
+.week-chip.done-optional {
+  background: var(--accent-glow);
+  color: var(--accent);
+  border-color: rgba(249, 115, 22, 0.4);
+}
+.week-check-total {
+  margin-top: 10px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
 }
