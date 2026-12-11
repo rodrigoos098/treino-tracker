@@ -19,8 +19,12 @@ function renderAll() {
 
 function setActiveTab(tab) {
   state.activeTab = tab;
+  document.getElementById('settings').hidden = tab === 'config';
   document.querySelectorAll('#nav button').forEach(b => {
-    b.classList.toggle('active', b.dataset.tab === tab);
+    const selected = b.dataset.tab === (tab === 'consulta' ? 'plano' : tab);
+    b.classList.toggle('active', selected);
+    if (selected) b.setAttribute('aria-current', 'page');
+    else b.removeAttribute('aria-current');
   });
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   const screen = document.getElementById('screen-' + tab);
@@ -31,10 +35,11 @@ function setActiveTab(tab) {
   if (tab === 'hoje') renderHoje();
   if (tab === 'plano') renderPlano();
   if (tab === 'consulta') renderConsulta();
+  window.scrollTo(0, 0);
 }
 
 function bindNav() {
-  document.getElementById('nav').addEventListener('click', (e) => {
+  document.addEventListener('click', (e) => {
     const btn = e.target.closest('button[data-tab]');
     if (!btn) return;
     setActiveTab(btn.dataset.tab);
@@ -144,13 +149,11 @@ async function init() {
   bindNav();
   bindModal();
   bindHojeEvents(document.getElementById('screen-hoje'), { onRenderAll });
-  bindPlanoEvents(document.getElementById('screen-plano'), { onRenderAll });
+  bindPlanoEvents(document.getElementById('screen-plano'), { onRenderAll, setActiveTab });
   bindEvolucaoEvents(document.getElementById('screen-evolucao'), { onRenderAll });
   bindHistoricoEvents(document.getElementById('screen-historico'), { onRenderAll });
   bindConfigEvents(document.getElementById('screen-config'), { onRenderAll });
 
-  renderAll();
-  renderConsulta();
   setActiveTab(state.activeTab || 'hoje');
   registerSW();
 }

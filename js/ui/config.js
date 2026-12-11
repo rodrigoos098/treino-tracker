@@ -6,7 +6,7 @@ import {
 import { DEFAULT_PROGRAM } from '../defaults.js';
 import { jumpToWeekDay, getWorkoutPlan, defaultDayId, weeksTotal, dayLabel } from '../plan.js';
 import { pageHeader, toast, todayISO, openModal, closeModal } from '../utils.js';
-import { endSession } from '../session.js';
+import { activeSession, endSession } from '../session.js';
 import { backfillPerformedMeta } from '../performed.js';
 
 const BACKUP_REMINDER_DAYS = 7;
@@ -19,8 +19,8 @@ export function needsBackupReminder() {
 }
 
 function toggleHtml(id, on, label) {
-  return '<div class="toggle-row"><span>' + label + '</span><div class="toggle' +
-    (on ? ' on' : '') + '" id="' + id + '" role="switch" aria-checked="' + !!on + '"></div></div>';
+  return '<div class="toggle-row"><span>' + label + '</span><button type="button" class="toggle' +
+    (on ? ' on' : '') + '" id="' + id + '" aria-label="' + label + '" role="switch" aria-checked="' + !!on + '"></button></div>';
 }
 
 export function renderConfig() {
@@ -57,7 +57,7 @@ export function renderConfig() {
     '<div class="btn-group"><button class="btn btn-secondary btn-block" id="import-backup">Importar backup</button></div>' +
     '<div class="btn-group"><button class="btn btn-danger btn-block" id="reset-data">Resetar dados</button></div></div>' +
     '<div class="config-section"><h3>Sobre</h3>' +
-    '<p class="about-text">Treino Tracker · Powerbuilding 4+1 dias · Offline-first. Atualizações do PWA não apagam seu histórico. O caderno completo fica na aba Consulta.</p></div>';
+    '<p class="about-text">Treino Tracker · Powerbuilding 4+1 dias · Funciona offline. Atualizações não apagam seu histórico. O caderno completo fica em Programa.</p></div>';
 }
 
 async function exportBackup() {
@@ -244,6 +244,10 @@ export function bindConfigEvents(root, { onRenderAll }) {
     }
     if (e.target.id === 'export-backup') { await exportBackup(); return; }
     if (e.target.id === 'import-backup') {
+      if (activeSession.startedAt) {
+        toast('Finalize o treino antes de importar um backup.');
+        return;
+      }
       document.getElementById('import-file').click();
       return;
     }
