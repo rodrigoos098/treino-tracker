@@ -1,4 +1,4 @@
-import { state, saveLogs, saveCfg, saveSessions } from '../store.js';
+import { state, saveLogs, saveCfg, saveSessions, saveActiveDraft, clearActiveDraft } from '../store.js';
 import {
   getRotation, shortWorkoutName, getWorkoutPlan,
   getDraftKey, initDraftForDay, workingSetsCount,
@@ -9,7 +9,7 @@ import {
   activeSession, startSession, endSession, getSessionDurationSec,
   formatDuration, startRestTimer, skipRest, syncRestToast,
   detectPRs, suggestProgression, buildSessionRecord,
-  restSecondsForExercise
+  restSecondsForExercise, getActiveSessionSnapshot
 } from '../session.js';
 import {
   esc, escAttr, pageHeader, ICON_HISTORY, toast, lightHaptic,
@@ -28,6 +28,43 @@ function unit() { return state.cfg.unit || 'kg'; }
 
 function hapticIfEnabled() {
   if (state.cfg.vibrate) lightHaptic();
+}
+
+function persistDraft() {
+  saveActiveDraft(getActiveSessionSnapshot());
+}
+
+function ensureSessionClock() {
+  if (!activeSession.startedAt || window.__sessionClock) return;
+  window.__sessionClock = setInterval(() => {
+    const clock = document.getElementById('session-clock');
+    if (clock && activeSession.startedAt) clock.textContent = formatDuration(getSessionDurationSec());
+  }, 1000);
+}
+
+async function ensureSessionStarted(dayPlan) {
+  if (activeSession.startedAt || !dayPlan || dayPlan.isRest) return;
+  await startSession(dayPlan.id);
+  const bar = document.querySelector('#screen-hoje .session-bar');
+  if (bar) bar.outerHTML = sessionBarHtml(dayPlan);
+  ensureSessionClock();
+  persistDraft();
+}
+
+function nextStepperValue(field, currentRaw, dir, stepVal) {
+  if (field === 'rpe') {
+    const blank = currentRaw === '' || currentRaw === undefined || currentRaw === null;
+    const curNum = blank ? 0 : Number(currentRaw);
+    const isEmpty = blank || !curNum;
+    if (isEmpty) return dir > 0 ? 7 : '';
+    if (dir < 0 && curNum <= 5) return '';
+    let next = Math.round((curNum + dir * stepVal) * 100) / 100;
+    if (next > 10) return 10;
+    if (next < 5) return 5;
+    return next;
+  }
+  const cur = Number(currentRaw) || 0;
+  return Math.max(0, Math.round((cur + dir * stepVal) * 100) / 100);
 }
 
 let lastStaggerWorkout = null;
@@ -278,6 +315,7 @@ function exerciseCard(dayPlan, ex, stagger) {
 
 export function renderHoje() {
   const el = document.getElementById('screen-hoje');
+  const scrollY = window.scrollY;
   const week = state.cfg.currentWeek || 1;
   const dayPlan = getWorkoutPlan(state.selectedWorkout);
 
@@ -319,15 +357,8 @@ export function renderHoje() {
     content;
 
   syncRestToast();
-
-  if (activeSession.startedAt) {
-    if (!window.__sessionClock) {
-      window.__sessionClock = setInterval(() => {
-        const clock = document.getElementById('session-clock');
-        if (clock && activeSession.startedAt) clock.textContent = formatDuration(getSessionDurationSec());
-      }, 1000);
-    }
-  }
+  ensureSessionClock();
+  if (scrollY > 0) window.scrollTo(0, scrollY);
 }
 
 export async function handleStartSession() {
@@ -336,6 +367,7 @@ export async function handleStartSession() {
   await startSession(dayPlan.id);
   hapticIfEnabled();
   toast('Sessão iniciada');
+  persistDraft();
   renderHoje();
 }
 
@@ -410,6 +442,7 @@ export async function handleSaveSession() {
     state.sessions.unshift(record);
     if (state.sessions.length > 200) state.sessions.length = 200;
     await saveSessions();
+    clearActiveDraft();
 
     // Only advance if saving the scheduled current day
     if (dayPlan.id === state.cfg.currentDay) {
@@ -477,6 +510,10 @@ export function bindHojeEvents(root, { onRenderAll }) {
     bindRestToastDrag(restToast);
   }
 
+  root.addEventListener('mousedown', (e) => {
+    if (e.target.closest('[data-step]')) e.preventDefault();
+  });
+
   root.addEventListener('click', async (e) => {
     const restartBtn = e.target.closest('[data-action="restart-cycle"]');
     if (restartBtn) {
@@ -496,6 +533,7 @@ export function bindHojeEvents(root, { onRenderAll }) {
     const chip = e.target.closest('.day-chip');
     if (chip) {
       state.selectedWorkout = chip.dataset.workout;
+      persistDraft();
       renderHoje();
       return;
     }
@@ -503,6 +541,7 @@ export function bindHojeEvents(root, { onRenderAll }) {
     if (e.target.id === 'save-session') { await handleSaveSession(); onRenderAll?.(); return; }
     if (e.target.id === 'end-session-only') {
       await endSession();
+      clearActiveDraft();
       toast('Sessão encerrada');
       renderHoje();
       return;
@@ -516,10 +555,13 @@ export function bindHojeEvents(root, { onRenderAll }) {
       const dir = Number(stepBtn.dataset.step);
       const stepVal = Number(stepBtn.dataset.stepval) || 1;
       const row = ensureDraftSet(key, setIdx);
-      const cur = Number(row[field]) || 0;
-      const next = Math.max(0, Math.round((cur + dir * stepVal) * 100) / 100);
+      const next = nextStepperValue(field, row[field], dir, stepVal);
       row[field] = next;
-      renderHoje();
+      const input = stepBtn.closest('.stepper')?.querySelector('input');
+      if (input) input.value = next === '' ? '' : String(next);
+      const dayPlan = getWorkoutPlan(state.selectedWorkout);
+      await ensureSessionStarted(dayPlan);
+      persistDraft();
       return;
     }
 
@@ -535,6 +577,7 @@ export function bindHojeEvents(root, { onRenderAll }) {
       return;
     }
     if (action === 'toggle-done' && key) {
+      await ensureSessionStarted(dayPlan);
       const row = ensureDraftSet(key, setIdx);
       row.done = !row.done;
       if (row.done) {
@@ -544,15 +587,18 @@ export function bindHojeEvents(root, { onRenderAll }) {
           renderHoje();
         });
       }
+      persistDraft();
       renderHoje();
       return;
     }
     if (action === 'copy-prev' && key && setIdx > 0) {
+      await ensureSessionStarted(dayPlan);
       const prev = state.draftSets[key][setIdx - 1];
       const row = ensureDraftSet(key, setIdx);
       row.kg = prev.kg;
       row.reps = prev.reps;
       row.rpe = prev.rpe;
+      persistDraft();
       renderHoje();
       return;
     }
@@ -581,13 +627,17 @@ export function bindHojeEvents(root, { onRenderAll }) {
         seedDraftFromLast(dayPlan.id, ex);
       }
     }
+    persistDraft();
     renderHoje();
   });
 
-  root.addEventListener('input', (e) => {
+  root.addEventListener('input', async (e) => {
     const inp = e.target;
     if (!inp.dataset.key) return;
     const row = ensureDraftSet(inp.dataset.key, parseInt(inp.dataset.set, 10));
     row[inp.dataset.field] = inp.value;
+    const dayPlan = getWorkoutPlan(state.selectedWorkout);
+    await ensureSessionStarted(dayPlan);
+    persistDraft();
   });
 }

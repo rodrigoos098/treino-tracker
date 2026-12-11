@@ -36,11 +36,65 @@ export function parseRepsRange(repsStr) {
   return { min: 0, max: 0 };
 }
 
+/** Top set of prescriptions like "1×3–5 + 2×5–6". Returns null for plain hypertrophy ranges. */
+export function parseTopSetReps(repsStr) {
+  if (!repsStr || typeof repsStr !== 'string') return null;
+  const m = repsStr.trim().match(/^1\s*[×x]\s*(\d+)\s*[-–—]\s*(\d+)/i);
+  if (!m) return null;
+  const min = Number(m[1]);
+  const max = Number(m[2]);
+  if (!min || !max) return null;
+  return { min: Math.min(min, max), max: Math.max(min, max) };
+}
+
+export function getActiveSessionSnapshot() {
+  return {
+    workoutId: activeSession.workoutId,
+    startedAt: activeSession.startedAt,
+    restEndsAt: activeSession.restEndsAt
+  };
+}
+
+function reacquireWakeLock() {
+  if (!activeSession.startedAt || !state.cfg.wakeLock || activeSession.wakeLock) return;
+  requestWakeLock().then(lock => {
+    if (lock && activeSession.startedAt && !activeSession.wakeLock) activeSession.wakeLock = lock;
+  });
+}
+
+/** Wake Lock needs a user gesture. After a reload the restored session waits for the next tap. */
+function armWakeLockOnGesture() {
+  if (typeof document === 'undefined' || document.documentElement.dataset.wakeGesture) return;
+  document.documentElement.dataset.wakeGesture = '1';
+  const once = () => {
+    document.removeEventListener('pointerdown', once, true);
+    reacquireWakeLock();
+  };
+  document.addEventListener('pointerdown', once, true);
+}
+
+export async function restoreActiveSession(snap) {
+  if (!snap || typeof snap !== 'object' || !snap.startedAt) return;
+  activeSession.workoutId = snap.workoutId || null;
+  activeSession.startedAt = Number(snap.startedAt) || null;
+  if (!activeSession.startedAt) return;
+  activeSession.restEndsAt = null;
+  if (snap.restEndsAt && Number(snap.restEndsAt) > Date.now()) {
+    startRestTimer(Math.ceil((Number(snap.restEndsAt) - Date.now()) / 1000));
+  }
+  reacquireWakeLock();
+  armWakeLockOnGesture();
+}
+
 async function requestWakeLock() {
   if (!state.cfg.wakeLock) return null;
-  if (!('wakeLock' in navigator)) return null;
+  if (typeof navigator === 'undefined' || !('wakeLock' in navigator)) return null;
   try {
-    return await navigator.wakeLock.request('screen');
+    const sentinel = await navigator.wakeLock.request('screen');
+    sentinel.addEventListener('release', () => {
+      if (activeSession.wakeLock === sentinel) activeSession.wakeLock = null;
+    });
+    return sentinel;
   } catch (err) {
     console.warn('Wake Lock unavailable', err);
     return null;
@@ -100,6 +154,8 @@ function onRestVisibility() {
   if (typeof document === 'undefined') return;
   if (document.visibilityState === 'visible') {
     noteRestForegrounded();
+    syncRestToast();
+    reacquireWakeLock();
     return;
   }
   if (!activeSession.restEndsAt) return;
@@ -305,10 +361,26 @@ export function detectPRs(exerciseId, sets, performedKey) {
  */
 export function suggestProgression(exercise, sets) {
   if (!exercise || exercise.bodyweight) return null;
+  const unit = state.cfg.unit || 'kg';
+  const allWorking = workingSets(sets);
+  const topRange = parseTopSetReps(exercise.reps);
+  if (topRange) {
+    const first = allWorking[0];
+    const reps = Number(first?.reps) || 0;
+    const kg = Number(first?.kg) || 0;
+    if (reps < topRange.max || kg <= 0) return null;
+    const next = Math.round((kg + 2.5) * 10) / 10;
+    return {
+      currentKg: kg,
+      suggestedKg: next,
+      message: 'Top set bateu ' + topRange.max + ' reps — tente ' + next + unit + ' na próxima'
+    };
+  }
   const { max } = parseRepsRange(exercise.reps);
   if (!max) return null;
-  const ws = workingSets(sets).filter(s => Number(s.reps) > 0);
-  if (!ws.length) return null;
+  const ws = allWorking.filter(s => Number(s.reps) > 0);
+  const targetSets = exercise.workingSets || exercise.sets || 1;
+  if (ws.length < targetSets) return null;
   const allHitTop = ws.every(s => Number(s.reps) >= max);
   if (!allHitTop) return null;
   const loads = ws.map(s => Number(s.kg) || 0).filter(k => k > 0);
@@ -318,7 +390,7 @@ export function suggestProgression(exercise, sets) {
   return {
     currentKg: base,
     suggestedKg: next,
-    message: 'Bateu ' + max + ' reps em todas as séries — tente ' + next + (state.cfg.unit || 'kg') + ' na próxima'
+    message: 'Bateu ' + max + ' reps em todas as séries — tente ' + next + unit + ' na próxima'
   };
 }
 

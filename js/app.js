@@ -1,5 +1,6 @@
-import { state, loadAll, saveMeta } from './store.js';
+import { state, loadAll, saveMeta, loadActiveDraft } from './store.js';
 import { getWorkoutPlan, getSchedule } from './plan.js';
+import { restoreActiveSession } from './session.js';
 import { closeModal } from './utils.js';
 import { renderHoje, bindHojeEvents } from './ui/hoje.js';
 import { renderPlano, bindPlanoEvents } from './ui/plano.js';
@@ -89,13 +90,35 @@ async function registerSW() {
   }
 }
 
+function applyActiveDraft(draft) {
+  if (!draft || typeof draft !== 'object') return;
+  if (draft.draftSets && typeof draft.draftSets === 'object' && !Array.isArray(draft.draftSets)) {
+    const next = {};
+    Object.entries(draft.draftSets).forEach(([key, rows]) => {
+      if (Array.isArray(rows)) next[key] = rows;
+    });
+    state.draftSets = next;
+  }
+  if (draft.substituteChoice && typeof draft.substituteChoice === 'object' && !Array.isArray(draft.substituteChoice)) {
+    state.substituteChoice = draft.substituteChoice;
+  }
+  if (typeof draft.selectedWorkout === 'string' && getWorkoutPlan(draft.selectedWorkout)) {
+    state.selectedWorkout = draft.selectedWorkout;
+  }
+}
+
 async function init() {
   await loadAll();
+  const draft = loadActiveDraft();
   const firstDay = getSchedule()[0] || 'legs';
   state.selectedWorkout = state.cfg.currentDay || firstDay;
   if (!getWorkoutPlan(state.selectedWorkout)) {
     state.selectedWorkout = firstDay;
     state.cfg.currentDay = firstDay;
+  }
+  if (draft) {
+    applyActiveDraft(draft);
+    if (draft.activeSession) await restoreActiveSession(draft.activeSession);
   }
   if (state.meta && !state.meta.migratedAt) {
     state.meta.migratedAt = new Date().toISOString();
