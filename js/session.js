@@ -4,13 +4,14 @@ import {
   askRestNotificationPermission, beginRestNotification, dismissRestNotification,
   finishRestNotification, noteRestBackgrounded, noteRestForegrounded, syncRestNotification
 } from './rest-notify.js';
-import { pinRestToast } from './ui/rest-overlay.js';
 import { epley1RM, todayISO } from './utils.js';
 import { getWorkoutPlan, shortWorkoutName } from './plan.js';
 
-/** @type {{ workoutId: string|null, startedAt: number|null, restEndsAt: number|null, restIntervalId: number|null, wakeLock: any }} */
 export const activeSession = {
   workoutId: null,
+  order: [],
+  focus: null,
+  list: false,
   startedAt: null,
   restEndsAt: null,
   restIntervalId: null,
@@ -19,37 +20,12 @@ export const activeSession = {
 
 let restTickCallback = null;
 
-export function parseRepsRange(repsStr) {
-  if (!repsStr || typeof repsStr !== 'string') return { min: 0, max: 0 };
-  const cleaned = repsStr.trim();
-  const range = cleaned.match(/^(\d+)\s*[-–—]\s*(\d+)$/);
-  if (range) {
-    const min = Number(range[1]);
-    const max = Number(range[2]);
-    return { min: Math.min(min, max), max: Math.max(min, max) };
-  }
-  const single = cleaned.match(/^(\d+)$/);
-  if (single) {
-    const n = Number(single[1]);
-    return { min: n, max: n };
-  }
-  return { min: 0, max: 0 };
-}
-
-/** Top set of prescriptions like "1×3–5 + 2×5–6". Returns null for plain hypertrophy ranges. */
-export function parseTopSetReps(repsStr) {
-  if (!repsStr || typeof repsStr !== 'string') return null;
-  const m = repsStr.trim().match(/^1\s*[×x]\s*(\d+)\s*[-–—]\s*(\d+)/i);
-  if (!m) return null;
-  const min = Number(m[1]);
-  const max = Number(m[2]);
-  if (!min || !max) return null;
-  return { min: Math.min(min, max), max: Math.max(min, max) };
-}
-
 export function getActiveSessionSnapshot() {
   return {
     workoutId: activeSession.workoutId,
+    order: activeSession.order,
+    focus: activeSession.focus,
+    list: activeSession.list,
     startedAt: activeSession.startedAt,
     restEndsAt: activeSession.restEndsAt
   };
@@ -76,13 +52,17 @@ export function armForegroundGestures() {
 
 export async function restoreActiveSession(snap) {
   if (!snap || typeof snap !== 'object') return;
-  if (snap.startedAt) {
-    activeSession.workoutId = snap.workoutId || null;
+  if (snap.startedAt && snap.workoutId && getWorkoutPlan(snap.workoutId)) {
+    activeSession.workoutId = snap.workoutId;
+    activeSession.order = Array.isArray(snap.order) ? snap.order : [];
+    activeSession.focus = snap.focus || null;
+    activeSession.list = snap.list === true;
     activeSession.startedAt = Number(snap.startedAt) || null;
     if (!activeSession.startedAt) activeSession.workoutId = null;
   }
   if (snap.restEndsAt && Number(snap.restEndsAt) > Date.now()) {
-    startRestTimer(Math.ceil((Number(snap.restEndsAt) - Date.now()) / 1000));
+    startRestTimer((Number(snap.restEndsAt) - Date.now()) / 1000);
+    activeSession.restEndsAt = Number(snap.restEndsAt);
   }
   if (activeSession.startedAt) {
     reacquireWakeLock();
@@ -117,13 +97,17 @@ async function releaseWakeLock() {
 }
 
 export async function startSession(workoutId, opts = {}) {
+  if (activeSession.startedAt) return activeSession;
   const keepRest = !!(opts.preserveRest && activeSession.restEndsAt && activeSession.restEndsAt > Date.now());
   if (!keepRest) stopRestTimer();
-  await releaseWakeLock();
   activeSession.workoutId = workoutId;
+  activeSession.order = [];
+  activeSession.focus = opts.focus || null;
+  activeSession.list = false;
   activeSession.startedAt = Date.now();
   if (!keepRest) activeSession.restEndsAt = null;
-  activeSession.wakeLock = await requestWakeLock();
+  persistLiveSession();
+  reacquireWakeLock();
   unlockAudio();
   return activeSession;
 }
@@ -138,6 +122,9 @@ export async function endSession() {
     durationSec: getSessionDurationSec()
   };
   activeSession.workoutId = null;
+  activeSession.order = [];
+  activeSession.focus = null;
+  activeSession.list = false;
   activeSession.startedAt = null;
   activeSession.restEndsAt = null;
   activeSession.wakeLock = null;
@@ -241,13 +228,10 @@ export function syncRestToast() {
   if (rem > 0) {
     el.hidden = false;
     el.classList.add('show');
-    if (!el.classList.contains('is-placed')) {
-      requestAnimationFrame(() => {
-        if (!el.hidden) pinRestToast(el);
-      });
-    }
   } else {
     el.classList.remove('show');
+    el.classList.remove('is-placed');
+    el.removeAttribute('style');
     el.hidden = true;
   }
 }
@@ -414,43 +398,7 @@ export function detectPRs(exerciseId, sets, performedKey) {
   return prs;
 }
 
-/**
- * If all working sets hit the top of the reps range, suggest +2.5 kg.
- */
-export function suggestProgression(exercise, sets) {
-  if (!exercise || exercise.bodyweight) return null;
-  const unit = state.cfg.unit || 'kg';
-  const allWorking = workingSets(sets);
-  const topRange = parseTopSetReps(exercise.reps);
-  if (topRange) {
-    const first = allWorking[0];
-    const reps = Number(first?.reps) || 0;
-    const kg = Number(first?.kg) || 0;
-    if (reps < topRange.max || kg <= 0) return null;
-    const next = Math.round((kg + 2.5) * 10) / 10;
-    return {
-      currentKg: kg,
-      suggestedKg: next,
-      message: 'Top set bateu ' + topRange.max + ' reps — tente ' + next + unit + ' na próxima'
-    };
-  }
-  const { max } = parseRepsRange(exercise.reps);
-  if (!max) return null;
-  const ws = allWorking.filter(s => Number(s.reps) > 0);
-  const targetSets = exercise.workingSets || exercise.sets || 1;
-  if (ws.length < targetSets) return null;
-  const allHitTop = ws.every(s => Number(s.reps) >= max);
-  if (!allHitTop) return null;
-  const loads = ws.map(s => Number(s.kg) || 0).filter(k => k > 0);
-  if (!loads.length) return null;
-  const base = Math.max(...loads);
-  const next = Math.round((base + 2.5) * 10) / 10;
-  return {
-    currentKg: base,
-    suggestedKg: next,
-    message: 'Bateu ' + max + ' reps em todas as séries — tente ' + next + unit + ' na próxima'
-  };
-}
+export { suggestProgression } from './progression.js';
 
 export function buildSessionRecord({ workoutId, workoutName, startedAt, endedAt, exercises, week, dayId, isRest }) {
   const day = getWorkoutPlan(workoutId || dayId);

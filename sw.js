@@ -1,8 +1,12 @@
-const CACHE = 'tt-v21';
+const CACHE = 'tt-v22';
 const ASSETS = [
   './',
   './index.html',
   './css/app.css',
+  './css/workout.css',
+  './css/progression.css',
+  './css/analytics.css',
+  './js/analytics.js',
   './js/app.js',
   './js/store.js',
   './js/utils.js',
@@ -10,6 +14,10 @@ const ASSETS = [
   './js/data/powerbuilding-4d.js',
   './js/plan.js',
   './js/session.js',
+  './js/progression.js',
+  './js/ui/progression.js',
+  './js/ui/workout-view.js',
+  './js/ui/finish.js',
   './js/rest-notify.js',
   './js/power-order.js',
   './js/ui/rest-overlay.js',
@@ -67,7 +75,6 @@ self.addEventListener('fetch', (e) => {
             const clone = res.clone();
             caches.open(CACHE).then((cache) => {
               cache.put(e.request, clone);
-              cache.put('./index.html', clone.clone());
             });
           }
           return res;

@@ -1,0 +1,50 @@
+.progression {
+  margin: 8px 0;
+  font-size: 0.8125rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0 10px;
+}
+.progression summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding: 11px 0;
+  font-weight: 600;
+}
+.progression summary::marker { color: var(--accent); }
+.progression summary span {
+  float: right;
+  color: var(--text-secondary);
+}
+.progression table {
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+  border-collapse: collapse;
+  text-align: right;
+  font-size: 0.75rem;
+}
+.progression th, .progression td {
+  padding: 5px 2px;
+  border-top: 1px solid var(--border);
+  font-weight: 500;
+}
+.progression th:first-child { text-align: left; }
+.progression thead { color: var(--text-secondary); }
+.progression tbody tr:last-child {
+  background: var(--surface2);
+  box-shadow: inset 0 -2px var(--accent);
+}
+.progression p { margin: 8px 0; }
+.progression-advice {
+  border-left: 3px solid var(--accent);
+  padding-left: 8px;
+}
+.progression label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-top: 1px solid var(--border);
+}
+.progression select { width: auto; }

@@ -134,7 +134,18 @@ a:focus:not(:focus-visible) {
   }
 }
 
-.page-header { margin-bottom: 20px; }
+#settings {
+  position: absolute;
+  top: calc(18px + var(--safe-t));
+  right: 18px;
+  z-index: 2;
+  border-radius: 50%;
+  color: var(--text);
+}
+#settings[hidden] { display: none; }
+#settings svg { width: 21px; height: 21px; pointer-events: none; }
+.page-header { margin-bottom: 20px; padding-right: 50px; }
+#screen-config .page-header { padding-right: 0; }
 .page-header h1 {
   font-family: var(--font-display);
   font-size: 1.875rem;
@@ -1036,8 +1047,8 @@ nav button svg { width: 22px; height: 22px; stroke-width: 1.75; }
   background: rgba(251,191,36,0.1); border: 1px solid rgba(251,191,36,0.25);
   color: #fbbf24; font-size: 0.8125rem;
 }
-.nav-5 button, .nav-6 button { font-size: 0.55rem; gap: 2px; padding: 8px 1px; }
-.nav-5 button svg, .nav-6 button svg { width: 18px; height: 18px; stroke-width: 1.75; }
+#nav button { font-size: 0.75rem; }
+#nav { padding-inline: max(0px, (100vw - 480px) / 2); }
 
 .consulta-entry { margin-bottom: 14px; }
 .consulta-frame {

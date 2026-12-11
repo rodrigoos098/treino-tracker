@@ -1,0 +1,205 @@
+/* Prévia do dia e lista de exercícios */
+#screen-hoje .subtitle::first-letter { text-transform: uppercase; }
+.training-days { margin-bottom: 12px; gap: 5px; }
+.training-days .day-chip { flex: 1; padding-inline: 5px; white-space: nowrap; }
+.workout-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 19px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-strong);
+  background: linear-gradient(120deg, var(--surface) 32%, var(--accent-glow)), var(--surface);
+}
+.barbell {
+  width: 43%;
+  position: absolute;
+  right: -6px;
+  top: -5px;
+  opacity: .32;
+  color: var(--accent);
+}
+.workout-hero > :not(svg) { position: relative; }
+.workout-kicker {
+  font-size: .75rem;
+  letter-spacing: .08em;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.workout-hero h2, .live-title h1, .preview-title h2, .focus-card h2 {
+  font-family: var(--font-display);
+  line-height: 1.1;
+}
+.workout-hero h2 { font-size: 2.75rem; text-transform: uppercase; margin: 5px 0; }
+.workout-hero p { font-size: .875rem; font-weight: 500; margin-bottom: 18px; }
+#start-session { min-height: 50px; font-size: 1rem; }
+#start-session span { font-size: 1.25rem; line-height: 1; pointer-events: none; }
+.preview-title, .live-title, .focus-nav, .quick-actions, .order-item, .order-line, .set-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.preview-title, .focus-nav, .live-title { justify-content: space-between; }
+.preview-title { margin: 20px 0 8px; }
+.preview-title h2 { font-size: 1.35rem; }
+.order-list {
+  margin-top: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding-inline: 12px;
+}
+.order-list > * + * { border-top: 1px solid var(--border); }
+.order-item { gap: 4px; }
+.order-line {
+  text-align: left;
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.3;
+  gap: 12px;
+  padding: 14px 0;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  width: 100%;
+  min-width: 0;
+}
+.order-line:active { color: var(--accent); }
+.order-name { flex: 1; font-size: .93rem; overflow-wrap: anywhere; }
+.order-name small { display: block; margin-top: 4px; font-weight: 500; color: var(--text-secondary); }
+.order-number { font: 600 .85rem var(--mono); color: var(--accent); font-variant-numeric: tabular-nums; }
+.order-line > span:last-child:not(.order-name) { color: var(--text-secondary); font-size: 1.3rem; }
+.order-item .icon-btn { flex-shrink: 0; font-size: 1.1rem; }
+.complete .order-number, .exercise-complete, .done .set-num { color: var(--success); }
+.complete .order-name { color: var(--text-secondary); }
+
+/* Sessão ativa */
+.live-header { margin-bottom: 8px; }
+.live-title { padding-right: 58px; }
+.live-title h1 { font-size: 1.85rem; text-transform: uppercase; }
+.live-title .session-timer { line-height: 1; }
+.live-header progress {
+  display: block;
+  width: 100%;
+  height: 5px;
+  margin-top: 8px;
+  appearance: none;
+  border: none;
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--surface3);
+  accent-color: var(--accent);
+}
+.live-header progress::-webkit-progress-bar { background: var(--surface3); }
+.live-header progress::-webkit-progress-value { background: var(--accent); }
+.live-header progress::-moz-progress-bar { background: var(--accent); }
+.focus-nav { margin-bottom: 8px; }
+.focus-nav .chip-btn { flex: 1; min-height: 44px; padding: 6px 2px; font-size: .82rem; }
+.focus-nav .chip-btn:disabled { opacity: .42; cursor: default; }
+.focus-nav [data-list] { color: var(--accent); border-color: var(--accent-glow); }
+.focus-card { padding: 12px; }
+.focus-card h2 { margin: 4px 0 6px; font-size: 1.65rem; }
+.effort { color: var(--text-secondary); font-size: .84rem; line-height: 1.4; }
+.quick-actions { margin: 8px 0; gap: 4px; flex-wrap: wrap; }
+.quick-actions .chip-btn { flex: 1; padding: 6px; min-height: 40px; }
+.quick-actions [aria-expanded=true] { color: var(--accent); }
+.focus-card .sets-grid { margin-top: 8px; gap: 8px; }
+.focus-card .set-row-v2 { display: block; padding: 0 10px; margin: 0; border-radius: 12px; }
+.set-row-top { cursor: pointer; min-height: 44px; }
+.set-row-top::after { content: '⌄'; color: var(--text-secondary); }
+.set-row-v2[open] > summary::after { transform: rotate(180deg); }
+.set-row-top .set-num { font-size: .9rem; padding: 0; border: 0; background: none; }
+.set-row-top .set-prev { margin-left: auto; font-size: .79rem; }
+.set-editor { padding: 0 0 9px; }
+.set-editor > .subtitle { margin-bottom: 8px; overflow-wrap: anywhere; }
+.set-editor .set-row-fields { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); }
+.set-editor .set-row-fields.bw { grid-template-columns: 1fr; }
+.set-editor .stepper {
+  grid-template-columns: 34px minmax(0, 1fr) 34px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  gap: 0;
+}
+.set-editor .stepper button { width: 100%; color: var(--text-secondary); height: 48px; }
+.set-editor .stepper :is(button, input) { border: none; background: transparent; padding: 0; }
+.set-editor .stepper input { min-width: 0; font: 700 1.35rem var(--font-display); min-height: 48px; }
+.stepper input::placeholder { color: var(--text-secondary); font-weight: 400; }
+.rir-field { margin-top: 10px; }
+.set-editor .rir-pill { flex: 1; padding: 4px 0; }
+.set-tools { flex-wrap: wrap; justify-content: space-between; margin: 0; }
+.set-tools .chip-btn, .set-note summary {
+  background: none;
+  color: var(--text-secondary);
+  font: 600 .8rem var(--font);
+  cursor: pointer;
+  border: none;
+  padding: 12px 0;
+}
+.set-note[open] { width: 100%; padding-bottom: 8px; }
+.set-editor .btn { min-height: 46px; }
+.exercise-complete { text-align: center; font-weight: 600; margin: 12px; }
+.manual-rest { margin: 8px 0; width: 100%; }
+.focus-card .last-session { margin: 4px 0 10px; }
+.finish-options, .recap-stats { display: grid; gap: 8px; margin: 16px 0 10px; }
+.recap-stats { grid-template-columns: repeat(3, 1fr); }
+.recap-stats > div {
+  text-align: center;
+  padding: 10px 2px;
+  color: var(--text-secondary);
+  font-size: .76rem;
+  border-radius: 10px;
+  background: var(--surface2);
+}
+.recap-stats strong { display: block; color: var(--text); font: 700 1.3rem var(--font-display); }
+.pr-recap > .subtitle { margin-bottom: 16px; text-align: center; }
+
+/* Reserva espaço para os controles fixos e respeita o recorte inferior do aparelho. */
+body { --dock: 0px; --timer: 0px; }
+body:has(#screen-hoje.in-session.active) { --dock: 64px; }
+body:has(#rest-toast.show) { --timer: 64px; }
+#app { padding-bottom: calc(var(--nav-h) + var(--safe-b) + var(--dock) + var(--timer) + 12px); }
+html:has(.in-session.active) { scroll-padding-bottom: calc(var(--nav-h) + var(--safe-b) + 140px); }
+.finish-dock, .rest-toast {
+  position: fixed;
+  width: min(100%, 480px);
+  max-width: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--surface);
+  border-top: 1px solid var(--border-strong);
+}
+.finish-dock {
+  bottom: calc(var(--nav-h) + var(--safe-b));
+  padding: 8px 18px;
+  height: var(--dock);
+  z-index: 10;
+}
+.finish-dock .btn { height: 48px; }
+.rest-toast {
+  z-index: 120;
+  bottom: calc(var(--nav-h) + var(--safe-b) + var(--dock));
+  border-radius: var(--radius) var(--radius) 0 0;
+  padding: 9px 14px;
+  gap: 8px;
+  text-align: left;
+  align-items: center;
+  box-shadow: 0 -6px 24px rgba(0,0,0,.15);
+}
+.rest-toast.show { display: flex; }
+.rest-toast.is-placed { width: min(400px, calc(100vw - 16px)); border-radius: var(--radius); }
+.rest-toast-grip { display: none; }
+.rest-toast-label { font-size: .7rem; }
+.rest-toast-value { margin: 0 auto 0 0; font-size: 1.6rem; }
+.rest-toast-actions .btn { padding-inline: 10px; }
+.toast { bottom: calc(var(--nav-h) + var(--safe-b) + var(--dock) + var(--timer) + 10px); }
+@media (max-width: 370px) {
+  #screen-hoje { padding-inline: 10px; }
+  .focus-card, .workout-hero { padding: 12px; }
+  .set-row-v2 { padding-inline: 7px; }
+  .set-editor .stepper { grid-template-columns: 28px minmax(0, 1fr) 28px; }
+  .set-editor .stepper input { font-size: 1.15rem; }
+  .rest-toast { padding-inline: 8px; gap: 5px; }
+  .rest-toast-actions { gap: 4px; }
+  .rest-toast-actions .btn { padding-inline: 7px; }
+}

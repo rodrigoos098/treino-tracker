@@ -6,6 +6,7 @@ import {
 import { esc, pageHeader, toast } from '../utils.js';
 import { exerciseDetailsButton, planBadgesHtml, setsRepsLabel, showExerciseDetails } from './exercise-details.js';
 import { restartCardHtml } from './cycle.js';
+import { activeSession } from '../session.js';
 
 export function renderPlano() {
   const el = document.getElementById('screen-plano');
@@ -61,11 +62,12 @@ export function renderPlano() {
   }
 
   const jumpBtn = '<button class="btn btn-primary btn-block" id="jump-week-day" style="margin-top:12px">' +
-    'Treinar este dia (ir para Semana ' + week + ' · ' + esc(dayLabel(dayId)) + ')</button>';
+    (day?.optional ? 'Treinar Arms sem alterar a rotação' :
+      'Treinar este dia (ir para Semana ' + week + ' · ' + esc(dayLabel(dayId)) + ')') + '</button>';
 
   el.innerHTML = pageHeader('Programa', (state.plan?.name || 'Powerbuilding · 4+1 dias') + ' · somente leitura') +
     restartCardHtml() +
-    '<button type="button" class="btn btn-secondary btn-block consulta-entry" id="open-consulta">Consulta do caderno</button>' +
+    '<button type="button" class="btn btn-secondary btn-block consulta-entry" data-tab="consulta">Consultar caderno completo</button>' +
     '<div class="program-nav">' +
       '<div class="session-meta">Semana</div>' +
       '<div class="day-picker-wrap"><div class="day-picker">' + weekChips + '</div></div>' +
@@ -76,7 +78,7 @@ export function renderPlano() {
 
 }
 
-export function bindPlanoEvents(root, { onRenderAll }) {
+export function bindPlanoEvents(root, { onRenderAll, setActiveTab }) {
   root.addEventListener('click', async (e) => {
     const detailsBtn = e.target.closest('[data-action="ex-details"]');
     if (detailsBtn) {
@@ -85,11 +87,11 @@ export function bindPlanoEvents(root, { onRenderAll }) {
       showExerciseDetails(ex);
       return;
     }
-    if (e.target.id === 'open-consulta') {
-      document.querySelector('#nav button[data-tab="consulta"]')?.click();
+    const restartBtn = e.target.closest('[data-action="restart-cycle"]');
+    if (activeSession.startedAt && (restartBtn || e.target.id === 'jump-week-day')) {
+      toast('Finalize o treino em andamento antes de mudar o programa.');
       return;
     }
-    const restartBtn = e.target.closest('[data-action="restart-cycle"]');
     if (restartBtn) {
       restartCycle();
       await saveCfg();
@@ -110,10 +112,15 @@ export function bindPlanoEvents(root, { onRenderAll }) {
       return;
     }
     if (e.target.id === 'jump-week-day') {
+      if (getDayWorkout(state.browseWeek, state.browseDay)?.optional) {
+        state.selectedWorkout = state.browseDay;
+        setActiveTab('hoje');
+        return;
+      }
       jumpToWeekDay(state.browseWeek, state.browseDay);
       await saveCfg();
       toast('Progresso: Semana ' + state.cfg.currentWeek + ' · ' + dayLabel(state.cfg.currentDay));
-      onRenderAll?.();
+      setActiveTab('hoje');
     }
   });
 }

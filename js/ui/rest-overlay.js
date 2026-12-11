@@ -14,14 +14,6 @@ function placeRestToast(el, left, top) {
   return { left: l, top: t };
 }
 
-/** Turn the centered card into a pixel position so later drags are not fighting a transform. */
-export function pinRestToast(el) {
-  if (!el || el.classList.contains('is-placed')) return null;
-  const rect = el.getBoundingClientRect();
-  if (!rect.width || !rect.height) return null;
-  return placeRestToast(el, rect.left, rect.top);
-}
-
 /** Drag the rest card with mouse, touch or pen. It is not locked to a corner. */
 export function bindRestToastDrag(el) {
   if (!el || el.dataset.dragBound) return;
