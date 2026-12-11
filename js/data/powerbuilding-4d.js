@@ -1,11 +1,11 @@
 /** Gerado por scripts/build-powerbuilding.mjs a partir de consulta/plano-treino.html. */
 const WEEK = {
   "legs": {
-    "name": "Segunda · Legs (Hipertrofia Pura S-Tier)",
+    "name": "Segunda · Legs + Ombro (1 Rampa + 2 Válidas)",
     "short": "Legs",
-    "focus": "Stiff/RDL + Hack Squat + Extensora/Flexora",
-    "block": "60 a 65 min",
-    "note": "Como o Agachamento Livre ficou para o dia de Powerlift na sexta-feira, hoje você usa o Agachamento Hack (S+, zero fadiga lombar) antes do seu Stiff/RDL com barra. Assim sua lombar chega 100% descansada para o Stiff/RDL.",
+    "focus": "Stiff/RDL + Hack Squat + Extensora/Flexora + Ombro Lateral",
+    "block": "50 a 60 min",
+    "note": "Protocolo de hipertrofia enxuto (1 rampa + 2 séries válidas; panturrilha mantida em 4 séries). O Agachamento Hack (S+, zero fadiga lombar) entra antes do Stiff/RDL e o treino fecha com Elevação Lateral na máquina para aumentar a frequência de ombro.",
     "exercises": [
       {
         "id": "cadeira-flexora-sentada",
@@ -15,12 +15,12 @@ const WEEK = {
         "must": false,
         "biSet": false,
         "intensityTechnique": "Técnica na última série",
-        "warmupSets": "1 série leve",
-        "workingSets": 3,
+        "warmupSets": "1 série de rampa (8→6→4→2 sem pausa)",
+        "workingSets": 2,
         "reps": "8–12",
         "earlySetRpe": null,
         "lastSetRpe": null,
-        "effort": "S1: 1–2 RIR · S2: 1 RIR · S3: falha + parciais alongadas",
+        "effort": "S1: 1–2 RIR · S2: falha + parciais alongadas",
         "rest": "1,5–2 min",
         "restSeconds": 105,
         "substitutes": [
@@ -40,11 +40,11 @@ const WEEK = {
         "sections": [
           {
             "heading": "Esforço por série (RIR = repetições em reserva)",
-            "text": "S1: 1–2 RIR · S2: 1 RIR · S3: falha + parciais alongadas"
+            "text": "S1: 1–2 RIR · S2: falha + parciais alongadas"
           },
           {
             "heading": "Aquecimento específico",
-            "text": "1 série leve"
+            "text": "1 série de rampa (8→6→4→2 sem pausa)"
           },
           {
             "heading": "Pontos de execução",
@@ -92,7 +92,7 @@ const WEEK = {
           },
           {
             "heading": "Técnica de intensidade",
-            "text": "Parciais alongadas na última série: quando perder a contração final, continue com meias repetições saindo da posição alongada."
+            "text": "Parciais alongadas na 2ª série: quando perder a contração final, continue com 3 a 6 meias repetições saindo da posição alongada."
           }
         ]
       },
@@ -104,12 +104,12 @@ const WEEK = {
         "must": false,
         "biSet": false,
         "intensityTechnique": "Técnica na última série",
-        "warmupSets": "2–3 séries progressivas",
-        "workingSets": 3,
+        "warmupSets": "Rampa progressiva (30–60 s de pausa nos degraus pesados)",
+        "workingSets": 2,
         "reps": "6–10",
         "earlySetRpe": null,
         "lastSetRpe": null,
-        "effort": "S1: 2 RIR · S2: 1 RIR · S3: 0–1 RIR (máquina permite chegar perto da falha com segurança)",
+        "effort": "S1: 1–2 RIR · S2: 0–1 RIR (máquina permite chegar à falha técnica com segurança)",
         "rest": "2,5–3 min",
         "restSeconds": 165,
         "substitutes": [
@@ -129,11 +129,11 @@ const WEEK = {
         "sections": [
           {
             "heading": "Esforço por série (RIR = repetições em reserva)",
-            "text": "S1: 2 RIR · S2: 1 RIR · S3: 0–1 RIR (máquina permite chegar perto da falha com segurança)"
+            "text": "S1: 1–2 RIR · S2: 0–1 RIR (máquina permite chegar à falha técnica com segurança)"
           },
           {
             "heading": "Aquecimento específico",
-            "text": "2–3 séries progressivas"
+            "text": "Rampa progressiva (30–60 s de pausa nos degraus pesados)"
           },
           {
             "heading": "Pontos de execução",
@@ -181,7 +181,7 @@ const WEEK = {
           },
           {
             "heading": "Técnica de intensidade",
-            "text": "Opcional na última série: pausa controlada de 1 a 2 segundos no fundo do movimento."
+            "text": "Opcional na 2ª série: pausa controlada de 1 a 2 segundos no fundo do movimento."
           }
         ]
       },
@@ -193,12 +193,12 @@ const WEEK = {
         "must": true,
         "biSet": false,
         "intensityTechnique": null,
-        "warmupSets": "2 séries progressivas",
-        "workingSets": 3,
+        "warmupSets": "Rampa progressiva (30–60 s de pausa nos degraus pesados)",
+        "workingSets": 2,
         "reps": "6–10",
         "earlySetRpe": null,
         "lastSetRpe": null,
-        "effort": "S1–S3: 1–2 RIR (encerre a série antes de a lombar arredondar)",
+        "effort": "S1–S2: 1–2 RIR (encerre a série antes de a lombar arredondar)",
         "rest": "2,5–3 min",
         "restSeconds": 165,
         "substitutes": [
@@ -218,11 +218,11 @@ const WEEK = {
         "sections": [
           {
             "heading": "Esforço por série (RIR = repetições em reserva)",
-            "text": "S1–S3: 1–2 RIR (encerre a série antes de a lombar arredondar)"
+            "text": "S1–S2: 1–2 RIR (encerre a série antes de a lombar arredondar)"
           },
           {
             "heading": "Aquecimento específico",
-            "text": "2 séries progressivas"
+            "text": "Rampa progressiva (30–60 s de pausa nos degraus pesados)"
           },
           {
             "heading": "Pontos de execução",
@@ -283,12 +283,12 @@ const WEEK = {
         "must": false,
         "biSet": false,
         "intensityTechnique": "Técnica na última série",
-        "warmupSets": "Série de ajuste opcional",
-        "workingSets": 3,
+        "warmupSets": "Rampa curta (5×60% → 2×85%)",
+        "workingSets": 2,
         "reps": "10–15",
         "earlySetRpe": null,
         "lastSetRpe": null,
-        "effort": "S1: 1–2 RIR · S2: 1 RIR · S3: falha + parciais alongadas",
+        "effort": "S1: 1–2 RIR · S2: falha + parciais alongadas",
         "rest": "1,5 min",
         "restSeconds": 90,
         "substitutes": [
@@ -308,11 +308,11 @@ const WEEK = {
         "sections": [
           {
             "heading": "Esforço por série (RIR = repetições em reserva)",
-            "text": "S1: 1–2 RIR · S2: 1 RIR · S3: falha + parciais alongadas"
+            "text": "S1: 1–2 RIR · S2: falha + parciais alongadas"
           },
           {
             "heading": "Aquecimento específico",
-            "text": "Série de ajuste opcional"
+            "text": "Rampa curta (5×60% → 2×85%)"
           },
           {
             "heading": "Pontos de execução",
@@ -361,7 +361,7 @@ const WEEK = {
           },
           {
             "heading": "Técnica de intensidade",
-            "text": "Parciais alongadas na metade inferior da amplitude após atingir a falha na última série."
+            "text": "Parciais alongadas na metade inferior da amplitude após atingir a falha na 2ª série."
           }
         ]
       },
@@ -373,12 +373,12 @@ const WEEK = {
         "must": false,
         "biSet": false,
         "intensityTechnique": null,
-        "warmupSets": "Sem necessidade",
+        "warmupSets": "Sem necessidade (ou 1 série de ajuste)",
         "workingSets": 2,
         "reps": "12–20",
         "earlySetRpe": null,
         "lastSetRpe": null,
-        "effort": "S1: 1 RIR · S2: falha",
+        "effort": "S1: 1–2 RIR · S2: falha",
         "rest": "1 min",
         "restSeconds": 60,
         "substitutes": [
@@ -398,11 +398,11 @@ const WEEK = {
         "sections": [
           {
             "heading": "Esforço por série (RIR = repetições em reserva)",
-            "text": "S1: 1 RIR · S2: falha"
+            "text": "S1: 1–2 RIR · S2: falha"
           },
           {
             "heading": "Aquecimento específico",
-            "text": "Sem necessidade"
+            "text": "Sem necessidade (ou 1 série de ajuste)"
           },
           {
             "heading": "Pontos de execução",
@@ -463,7 +463,7 @@ const WEEK = {
         "reps": "8–12",
         "earlySetRpe": null,
         "lastSetRpe": null,
-        "effort": "S1–S3: 1 RIR · S4: falha + 30 s de alongamento com carga",
+        "effort": "S1–S3: 1 RIR · S4: falha + 30 s de alongamento com carga (mantido em 4 séries por ser estímulo único na semana)",
         "rest": "1–1,5 min",
         "restSeconds": 75,
         "substitutes": [
@@ -483,7 +483,7 @@ const WEEK = {
         "sections": [
           {
             "heading": "Esforço por série (RIR = repetições em reserva)",
-            "text": "S1–S3: 1 RIR · S4: falha + 30 s de alongamento com carga"
+            "text": "S1–S3: 1 RIR · S4: falha + 30 s de alongamento com carga (mantido em 4 séries por ser estímulo único na semana)"
           },
           {
             "heading": "Aquecimento específico",
@@ -499,7 +499,7 @@ const WEEK = {
           },
           {
             "heading": "Justificativa científica (acervo Jeff Nippard)",
-            "text": "Entre os 25 exercícios essenciais (#23). A versão com joelho estendido alonga o gastrocnêmio e supera com folga a versão sentada. Panturrilha, posteriores e quadríceps são os músculos que mais respondem ao alongamento sob carga.",
+            "text": "Entre os 25 exercícios essenciais (#23). A versão com joelho estendido alonga o gastrocnêmio e supera com folga a versão sentada. Como só aparece na segunda-feira, mantém 4 séries válidas para volume adequado.",
             "linksLabel": "Vídeos de referência",
             "links": [
               {
@@ -535,7 +535,7 @@ const WEEK = {
           },
           {
             "heading": "Técnica de intensidade",
-            "text": "Alongamento com carga: segure 30 segundos na posição mais baixa ao terminar a última série."
+            "text": "Alongamento com carga: segure 30 segundos na posição mais baixa ao terminar a 4ª série."
           }
         ]
       },
@@ -548,11 +548,11 @@ const WEEK = {
         "biSet": false,
         "intensityTechnique": null,
         "warmupSets": "Sem necessidade",
-        "workingSets": 3,
+        "workingSets": 2,
         "reps": "10–15",
         "earlySetRpe": null,
         "lastSetRpe": null,
-        "effort": "S1: 1–2 RIR · S2: 1 RIR · S3: falha",
+        "effort": "S1: 1–2 RIR · S2: falha",
         "rest": "1 min",
         "restSeconds": 60,
         "substitutes": [
@@ -572,7 +572,7 @@ const WEEK = {
         "sections": [
           {
             "heading": "Esforço por série (RIR = repetições em reserva)",
-            "text": "S1: 1–2 RIR · S2: 1 RIR · S3: falha"
+            "text": "S1: 1–2 RIR · S2: falha"
           },
           {
             "heading": "Aquecimento específico",
@@ -619,15 +619,104 @@ const WEEK = {
             ]
           }
         ]
+      },
+      {
+        "id": "elevacao-lateral-na-maquina",
+        "name": "Elevação lateral na máquina",
+        "nameEn": "Machine Lateral Raise",
+        "tier": "S",
+        "must": false,
+        "biSet": false,
+        "intensityTechnique": "Técnica na última série",
+        "warmupSets": "1 série de rampa curta",
+        "workingSets": 2,
+        "reps": "10–15",
+        "earlySetRpe": null,
+        "lastSetRpe": null,
+        "effort": "S1: 1–2 RIR · S2: falha + parciais alongadas",
+        "rest": "1–1,5 min",
+        "restSeconds": 75,
+        "substitutes": [
+          {
+            "name": "Elevação lateral no cabo",
+            "tier": "S"
+          },
+          {
+            "name": "Elevação lateral com halter inclinado (lean-in)",
+            "tier": "A"
+          },
+          {
+            "name": "Cable Y-raise cruzado",
+            "tier": "S"
+          }
+        ],
+        "sections": [
+          {
+            "heading": "Esforço por série (RIR = repetições em reserva)",
+            "text": "S1: 1–2 RIR · S2: falha + parciais alongadas"
+          },
+          {
+            "heading": "Aquecimento específico",
+            "text": "1 série de rampa curta"
+          },
+          {
+            "heading": "Pontos de execução",
+            "items": [
+              "Ajuste o banco para que o eixo da máquina fique alinhado à articulação do ombro",
+              "Empurre os cotovelos para fora (não para cima com o trapézio) mantendo leve inclinação do tronco",
+              "Controle a descida sem deixar as placas baterem no fundo"
+            ]
+          },
+          {
+            "heading": "Justificativa científica (acervo Jeff Nippard)",
+            "text": "Adiciona um segundo estímulo semanal para o deltoide lateral — músculo pequeno de recuperação rápida e prioridade máxima para largura visual de camiseta — com estabilidade total e fadiga sistêmica quase nula.",
+            "linksLabel": "Vídeos de referência",
+            "links": [
+              {
+                "href": "https://youtu.be/SgyUoY0IZ7A",
+                "label": "Melhores e piores exercícios de ombro"
+              },
+              {
+                "href": "https://youtu.be/MT9ZeE5JJsI",
+                "label": "7 coisas que fizeram meus ombros crescer"
+              },
+              {
+                "href": "https://youtu.be/21lYP86dHW4",
+                "label": "Top 3 exercícios p/ deltoide 3D"
+              }
+            ]
+          },
+          {
+            "heading": "Substituições equivalentes",
+            "pairs": [
+              {
+                "name": "Elevação lateral no cabo",
+                "tier": "S"
+              },
+              {
+                "name": "Elevação lateral com halter inclinado (lean-in)",
+                "tier": "A"
+              },
+              {
+                "name": "Cable Y-raise cruzado",
+                "tier": "S"
+              }
+            ]
+          },
+          {
+            "heading": "Técnica de intensidade",
+            "text": "Parciais alongadas na 2ª série: após falhar na subida completa, faça 4 a 6 meias repetições na metade inferior."
+          }
+        ]
       }
     ]
   },
   "push": {
-    "name": "Terça · Push (Hipertrofia Pura de Peito, Ombro e Tríceps)",
+    "name": "Terça · Push + Bíceps (1 Rampa + 2 Válidas)",
     "short": "Push",
-    "focus": "Peito superior + Deltoide lateral + Tríceps",
-    "block": "60 min",
-    "note": "Como o Supino Reto e o Desenvolvimento Militar estão no dia de Powerlift (sexta-feira), hoje o treino usa exclusivamente exercícios S-Tier e A-Tier de máxima estabilidade e alongamento para hipertrofiar peitoral superior, deltoide lateral e as três cabeças do tríceps.",
+    "focus": "Peito superior + Deltoide lateral + Tríceps + Braquial/Antebraço",
+    "block": "50 a 55 min",
+    "note": "Protocolo de 1 rampa + 2 séries válidas nos exercícios de peito e tríceps (Elevação Lateral no cabo mantida em 3 séries) + Rosca Martelo no cabo ao final para aumentar a frequência semanal de bíceps, braquial e antebraço.",
     "exercises": [
       {
         "id": "supino-inclinado-com-halteres-ou-smith-30-45",
@@ -637,12 +726,12 @@ const WEEK = {
         "must": false,
         "biSet": false,
         "intensityTechnique": null,
-        "warmupSets": "2–3 séries progressivas",
-        "workingSets": 3,
+        "warmupSets": "Rampa progressiva (30–60 s de pausa nos degraus pesados)",
+        "workingSets": 2,
         "reps": "6–10",
         "earlySetRpe": null,
         "lastSetRpe": null,
-        "effort": "S1: 2 RIR · S2: 1 RIR · S3: 0–1 RIR (na Smith pode ir até a falha)",
+        "effort": "S1: 1–2 RIR · S2: 0–1 RIR (na Smith pode ir até a falha)",
         "rest": "2–3 min",
         "restSeconds": 150,
         "substitutes": [
@@ -662,11 +751,11 @@ const WEEK = {
         "sections": [
           {
             "heading": "Esforço por série (RIR = repetições em reserva)",
-            "text": "S1: 2 RIR · S2: 1 RIR · S3: 0–1 RIR (na Smith pode ir até a falha)"
+            "text": "S1: 1–2 RIR · S2: 0–1 RIR (na Smith pode ir até a falha)"
           },
           {
             "heading": "Aquecimento específico",
-            "text": "2–3 séries progressivas"
+            "text": "Rampa progressiva (30–60 s de pausa nos degraus pesados)"
           },
           {
             "heading": "Pontos de execução",
@@ -723,12 +812,12 @@ const WEEK = {
         "must": false,
         "biSet": false,
         "intensityTechnique": "Técnica na última série",
-        "warmupSets": "1 série leve",
-        "workingSets": 3,
+        "warmupSets": "Rampa curta (5×60% → 2×85%)",
+        "workingSets": 2,
         "reps": "8–10",
         "earlySetRpe": null,
         "lastSetRpe": null,
-        "effort": "S1: 1–2 RIR · S2: 1 RIR · S3: falha + parciais alongadas",
+        "effort": "S1: 1–2 RIR · S2: falha + parciais alongadas",
         "rest": "2 min",
         "restSeconds": 120,
         "substitutes": [
@@ -748,18 +837,18 @@ const WEEK = {
         "sections": [
           {
             "heading": "Esforço por série (RIR = repetições em reserva)",
-            "text": "S1: 1–2 RIR · S2: 1 RIR · S3: falha + parciais alongadas"
+            "text": "S1: 1–2 RIR · S2: falha + parciais alongadas"
           },
           {
             "heading": "Aquecimento específico",
-            "text": "1 série leve"
+            "text": "Rampa curta (5×60% → 2×85%)"
           },
           {
             "heading": "Pontos de execução",
             "items": [
               "Mantenha as escápulas retraídas e deprimidas contra o encosto",
               "Permita que as alças recuem até o limite seguro de alongamento peitoral",
-              "Aproveite a guia mecânica para atingir a falha concêntrica real na terceira série"
+              "Aproveite a guia mecânica para atingir a falha concêntrica real na 2ª série"
             ]
           },
           {
@@ -800,7 +889,7 @@ const WEEK = {
           },
           {
             "heading": "Técnica de intensidade",
-            "text": "Parciais alongadas na última série imediatamente após falhar na amplitude completa."
+            "text": "Parciais alongadas na 2ª série imediatamente após falhar na amplitude completa."
           }
         ]
       },
@@ -812,12 +901,12 @@ const WEEK = {
         "must": false,
         "biSet": false,
         "intensityTechnique": "Técnica na última série",
-        "warmupSets": "Sem necessidade",
-        "workingSets": 3,
+        "warmupSets": "Sem necessidade (peitoral já aquecido)",
+        "workingSets": 2,
         "reps": "10–15",
         "earlySetRpe": null,
         "lastSetRpe": null,
-        "effort": "S1: 1–2 RIR · S2: 1 RIR · S3: falha + parciais alongadas",
+        "effort": "S1: 1–2 RIR · S2: falha + parciais alongadas",
         "rest": "1,5–2 min",
         "restSeconds": 105,
         "substitutes": [
@@ -837,11 +926,11 @@ const WEEK = {
         "sections": [
           {
             "heading": "Esforço por série (RIR = repetições em reserva)",
-            "text": "S1: 1–2 RIR · S2: 1 RIR · S3: falha + parciais alongadas"
+            "text": "S1: 1–2 RIR · S2: falha + parciais alongadas"
           },
           {
             "heading": "Aquecimento específico",
-            "text": "Sem necessidade"
+            "text": "Sem necessidade (peitoral já aquecido)"
           },
           {
             "heading": "Pontos de execução",
@@ -886,7 +975,7 @@ const WEEK = {
           },
           {
             "heading": "Técnica de intensidade",
-            "text": "Parciais alongadas na última série: realize de 3 a 6 meias repetições na metade aberta."
+            "text": "Parciais alongadas na 2ª série: realize de 3 a 6 meias repetições na metade aberta."
           }
         ]
       },
@@ -898,12 +987,12 @@ const WEEK = {
         "must": false,
         "biSet": false,
         "intensityTechnique": "Técnica na última série",
-        "warmupSets": "1 série leve",
-        "workingSets": 4,
+        "warmupSets": "1 série de rampa curta",
+        "workingSets": 3,
         "reps": "10–15",
         "earlySetRpe": null,
         "lastSetRpe": null,
-        "effort": "S1–S3: 1 RIR · S4: falha + parciais alongadas",
+        "effort": "S1–S2: 1 RIR · S3: falha + parciais alongadas (3 séries aqui + 2 na segunda = 5 diretas/sem)",
         "rest": "1–1,5 min",
         "restSeconds": 75,
         "substitutes": [
@@ -923,11 +1012,11 @@ const WEEK = {
         "sections": [
           {
             "heading": "Esforço por série (RIR = repetições em reserva)",
-            "text": "S1–S3: 1 RIR · S4: falha + parciais alongadas"
+            "text": "S1–S2: 1 RIR · S3: falha + parciais alongadas (3 séries aqui + 2 na segunda = 5 diretas/sem)"
           },
           {
             "heading": "Aquecimento específico",
-            "text": "1 série leve"
+            "text": "1 série de rampa curta"
           },
           {
             "heading": "Pontos de execução",
@@ -980,7 +1069,7 @@ const WEEK = {
           },
           {
             "heading": "Técnica de intensidade",
-            "text": "Parciais alongadas na quarta série (metade inicial do movimento)."
+            "text": "Parciais alongadas na 3ª série (metade inicial do movimento)."
           }
         ]
       },
@@ -992,12 +1081,12 @@ const WEEK = {
         "must": false,
         "biSet": false,
         "intensityTechnique": null,
-        "warmupSets": "1 série leve para cotovelos",
-        "workingSets": 3,
+        "warmupSets": "1 série de rampa leve para cotovelos",
+        "workingSets": 2,
         "reps": "8–12",
         "earlySetRpe": null,
         "lastSetRpe": null,
-        "effort": "S1: 1–2 RIR · S2: 1 RIR · S3: falha",
+        "effort": "S1: 1–2 RIR · S2: falha",
         "rest": "1,5–2 min",
         "restSeconds": 105,
         "substitutes": [
@@ -1017,11 +1106,11 @@ const WEEK = {
         "sections": [
           {
             "heading": "Esforço por série (RIR = repetições em reserva)",
-            "text": "S1: 1–2 RIR · S2: 1 RIR · S3: falha"
+            "text": "S1: 1–2 RIR · S2: falha"
           },
           {
             "heading": "Aquecimento específico",
-            "text": "1 série leve para cotovelos"
+            "text": "1 série de rampa leve para cotovelos"
           },
           {
             "heading": "Pontos de execução",
@@ -1078,12 +1167,12 @@ const WEEK = {
         "must": false,
         "biSet": false,
         "intensityTechnique": null,
-        "warmupSets": "Sem necessidade",
-        "workingSets": 3,
+        "warmupSets": "Sem necessidade (tríceps já aquecido)",
+        "workingSets": 2,
         "reps": "10–15",
         "earlySetRpe": null,
         "lastSetRpe": null,
-        "effort": "S1–S2: 1 RIR · S3: falha",
+        "effort": "S1: 1–2 RIR · S2: falha",
         "rest": "1–1,5 min",
         "restSeconds": 75,
         "substitutes": [
@@ -1103,11 +1192,11 @@ const WEEK = {
         "sections": [
           {
             "heading": "Esforço por série (RIR = repetições em reserva)",
-            "text": "S1–S2: 1 RIR · S3: falha"
+            "text": "S1: 1–2 RIR · S2: falha"
           },
           {
             "heading": "Aquecimento específico",
-            "text": "Sem necessidade"
+            "text": "Sem necessidade (tríceps já aquecido)"
           },
           {
             "heading": "Pontos de execução",
@@ -1146,15 +1235,104 @@ const WEEK = {
             ]
           }
         ]
+      },
+      {
+        "id": "rosca-martelo-no-cabo-corda",
+        "name": "Rosca martelo no cabo (corda)",
+        "nameEn": "Rope Cable Hammer Curl",
+        "tier": "A",
+        "must": false,
+        "biSet": false,
+        "intensityTechnique": "Técnica na última série",
+        "warmupSets": "1 série de rampa (8→6→4→2 sem pausa)",
+        "workingSets": 2,
+        "reps": "8–12",
+        "earlySetRpe": null,
+        "lastSetRpe": null,
+        "effort": "S1: 1–2 RIR · S2: falha + parciais alongadas",
+        "rest": "1–1,5 min",
+        "restSeconds": 75,
+        "substitutes": [
+          {
+            "name": "Rosca martelo unilateral no banco Scott",
+            "tier": "S"
+          },
+          {
+            "name": "Rosca martelo com halteres",
+            "tier": "A"
+          },
+          {
+            "name": "Rosca inversa com barra W",
+            "tier": "A"
+          }
+        ],
+        "sections": [
+          {
+            "heading": "Esforço por série (RIR = repetições em reserva)",
+            "text": "S1: 1–2 RIR · S2: falha + parciais alongadas"
+          },
+          {
+            "heading": "Aquecimento específico",
+            "text": "1 série de rampa (8→6→4→2 sem pausa)"
+          },
+          {
+            "heading": "Pontos de execução",
+            "items": [
+              "Polia baixa com corda; mantenha a pegada neutra (polegares apontados para cima) do início ao fim",
+              "Cotovelos fixos próximos ao tronco sem jogar o ombro para a frente",
+              "Contraia firme no topo e controle a descida até a extensão completa para estressar braquial e braquiorradial"
+            ]
+          },
+          {
+            "heading": "Justificativa científica (acervo Jeff Nippard)",
+            "text": "Aumenta a frequência semanal dos flexores de cotovelo com foco especial no braquiorradial (espessura do antebraço) e no braquial (empurra o bíceps para cima, ampliando o volume do braço de camiseta). Por serem apenas 2 séries, não compromete o treino de costas do dia seguinte.",
+            "linksLabel": "Vídeos de referência",
+            "links": [
+              {
+                "href": "https://youtu.be/GNO4OtYoCYk",
+                "label": "Melhores e piores de bíceps"
+              },
+              {
+                "href": "https://youtu.be/2qDA86gP_zg",
+                "label": "Como parecer enhanced sem esteroides"
+              },
+              {
+                "href": "https://youtu.be/928aRhhPP8I",
+                "label": "Treino de superiores da transformação de 1 ano"
+              }
+            ]
+          },
+          {
+            "heading": "Substituições equivalentes",
+            "pairs": [
+              {
+                "name": "Rosca martelo unilateral no banco Scott",
+                "tier": "S"
+              },
+              {
+                "name": "Rosca martelo com halteres",
+                "tier": "A"
+              },
+              {
+                "name": "Rosca inversa com barra W",
+                "tier": "A"
+              }
+            ]
+          },
+          {
+            "heading": "Técnica de intensidade",
+            "text": "Parciais alongadas na 2ª série: após a falha completa, realize 3 a 5 meias repetições saindo da extensão."
+          }
+        ]
       }
     ]
   },
   "pull": {
-    "name": "Quarta · Pull (Hipertrofia Pura de Costas, Posterior e Bíceps)",
+    "name": "Quarta · Pull + Tríceps (1 Rampa + 2 Válidas)",
     "short": "Pull",
-    "focus": "100% S-Tier de Costas e Bíceps (sem fadiga lombar)",
-    "block": "60 min",
-    "note": "Com o Levantamento Terra e a Barra Fixa alocados na sexta-feira (Powerlift), a quarta-feira fica dedicada a exercícios S-Tier ultra-estáveis para dorsal, meio das costas, deltoide posterior e bíceps, poupando totalmente os eretores da coluna.",
+    "focus": "100% S-Tier de Costas, Posterior, Bíceps + Tríceps Extra",
+    "block": "50 a 60 min",
+    "note": "Protocolo de 1 rampa + 2 séries válidas em todos os exercícios, poupando totalmente a lombar para sexta-feira e fechando com Tríceps Testa Unilateral na polia para dar o 2º estímulo direto da semana ao tríceps (com 48 h de folga antes do Powerlift Day).",
     "exercises": [
       {
         "id": "remada-com-apoio-no-peito",
@@ -1164,12 +1342,12 @@ const WEEK = {
         "must": false,
         "biSet": false,
         "intensityTechnique": "Técnica na última série",
-        "warmupSets": "2 séries progressivas",
-        "workingSets": 3,
+        "warmupSets": "1 série de rampa (8→6→4→2)",
+        "workingSets": 2,
         "reps": "8–12",
         "earlySetRpe": null,
         "lastSetRpe": null,
-        "effort": "S1: 1–2 RIR · S2: 1 RIR · S3: falha + parciais alongadas",
+        "effort": "S1: 1–2 RIR · S2: falha + parciais alongadas",
         "rest": "2–2,5 min",
         "restSeconds": 135,
         "substitutes": [
@@ -1189,11 +1367,11 @@ const WEEK = {
         "sections": [
           {
             "heading": "Esforço por série (RIR = repetições em reserva)",
-            "text": "S1: 1–2 RIR · S2: 1 RIR · S3: falha + parciais alongadas"
+            "text": "S1: 1–2 RIR · S2: falha + parciais alongadas"
           },
           {
             "heading": "Aquecimento específico",
-            "text": "2 séries progressivas"
+            "text": "1 série de rampa (8→6→4→2)"
           },
           {
             "heading": "Pontos de execução",
@@ -1242,7 +1420,7 @@ const WEEK = {
           },
           {
             "heading": "Técnica de intensidade",
-            "text": "Na falha da terceira série, continue com repetições parciais na fase alongada ou Kelso shrugs (retração escapular)."
+            "text": "Na falha da 2ª série, continue com repetições parciais na fase alongada ou Kelso shrugs (retração escapular)."
           }
         ]
       },
@@ -1254,12 +1432,12 @@ const WEEK = {
         "must": false,
         "biSet": false,
         "intensityTechnique": "Técnica na última série",
-        "warmupSets": "1 série leve",
-        "workingSets": 3,
+        "warmupSets": "Rampa curta (5×60% → 2×85%)",
+        "workingSets": 2,
         "reps": "8–12",
         "earlySetRpe": null,
         "lastSetRpe": null,
-        "effort": "S1: 1–2 RIR · S2: 1 RIR · S3: falha + parciais alongadas",
+        "effort": "S1: 1–2 RIR · S2: falha + parciais alongadas",
         "rest": "2 min",
         "restSeconds": 120,
         "substitutes": [
@@ -1279,11 +1457,11 @@ const WEEK = {
         "sections": [
           {
             "heading": "Esforço por série (RIR = repetições em reserva)",
-            "text": "S1: 1–2 RIR · S2: 1 RIR · S3: falha + parciais alongadas"
+            "text": "S1: 1–2 RIR · S2: falha + parciais alongadas"
           },
           {
             "heading": "Aquecimento específico",
-            "text": "1 série leve"
+            "text": "Rampa curta (5×60% → 2×85%)"
           },
           {
             "heading": "Pontos de execução",
@@ -1332,7 +1510,7 @@ const WEEK = {
           },
           {
             "heading": "Técnica de intensidade",
-            "text": "Parciais alongadas na última série (metade superior do curso com braços semidistendidos)."
+            "text": "Parciais alongadas na 2ª série (metade superior do curso com braços semidistendidos)."
           }
         ]
       },
@@ -1344,12 +1522,12 @@ const WEEK = {
         "must": false,
         "biSet": false,
         "intensityTechnique": null,
-        "warmupSets": "Sem necessidade",
-        "workingSets": 3,
+        "warmupSets": "Sem necessidade (dorsal já aquecida)",
+        "workingSets": 2,
         "reps": "10–12",
         "earlySetRpe": null,
         "lastSetRpe": null,
-        "effort": "S1–S2: 1 RIR · S3: falha",
+        "effort": "S1: 1–2 RIR · S2: falha",
         "rest": "1,5 min",
         "restSeconds": 90,
         "substitutes": [
@@ -1369,11 +1547,11 @@ const WEEK = {
         "sections": [
           {
             "heading": "Esforço por série (RIR = repetições em reserva)",
-            "text": "S1–S2: 1 RIR · S3: falha"
+            "text": "S1: 1–2 RIR · S2: falha"
           },
           {
             "heading": "Aquecimento específico",
-            "text": "Sem necessidade"
+            "text": "Sem necessidade (dorsal já aquecida)"
           },
           {
             "heading": "Pontos de execução",
@@ -1427,11 +1605,11 @@ const WEEK = {
         "biSet": false,
         "intensityTechnique": null,
         "warmupSets": "Sem necessidade",
-        "workingSets": 3,
+        "workingSets": 2,
         "reps": "12–20",
         "earlySetRpe": null,
         "lastSetRpe": null,
-        "effort": "S1: 1–2 RIR · S2: 1 RIR · S3: falha",
+        "effort": "S1: 1–2 RIR · S2: falha",
         "rest": "1–1,5 min",
         "restSeconds": 75,
         "substitutes": [
@@ -1451,7 +1629,7 @@ const WEEK = {
         "sections": [
           {
             "heading": "Esforço por série (RIR = repetições em reserva)",
-            "text": "S1: 1–2 RIR · S2: 1 RIR · S3: falha"
+            "text": "S1: 1–2 RIR · S2: falha"
           },
           {
             "heading": "Aquecimento específico",
@@ -1512,12 +1690,12 @@ const WEEK = {
         "must": false,
         "biSet": false,
         "intensityTechnique": null,
-        "warmupSets": "1 série leve",
-        "workingSets": 3,
+        "warmupSets": "1 série de rampa curta",
+        "workingSets": 2,
         "reps": "8–12",
         "earlySetRpe": null,
         "lastSetRpe": null,
-        "effort": "S1: 1–2 RIR · S2: 1 RIR · S3: falha",
+        "effort": "S1: 1–2 RIR · S2: falha",
         "rest": "1–1,5 min",
         "restSeconds": 75,
         "substitutes": [
@@ -1537,11 +1715,11 @@ const WEEK = {
         "sections": [
           {
             "heading": "Esforço por série (RIR = repetições em reserva)",
-            "text": "S1: 1–2 RIR · S2: 1 RIR · S3: falha"
+            "text": "S1: 1–2 RIR · S2: falha"
           },
           {
             "heading": "Aquecimento específico",
-            "text": "1 série leve"
+            "text": "1 série de rampa curta"
           },
           {
             "heading": "Pontos de execução",
@@ -1602,12 +1780,12 @@ const WEEK = {
         "must": false,
         "biSet": false,
         "intensityTechnique": "Técnica na última série",
-        "warmupSets": "Sem necessidade",
-        "workingSets": 3,
+        "warmupSets": "Sem necessidade (bíceps já aquecido)",
+        "workingSets": 2,
         "reps": "8–12",
         "earlySetRpe": null,
         "lastSetRpe": null,
-        "effort": "S1–S2: 1 RIR · S3: falha + negativas auto-assistidas ou parciais",
+        "effort": "S1: 1–2 RIR · S2: falha + negativas auto-assistidas ou parciais",
         "rest": "1–1,5 min",
         "restSeconds": 75,
         "substitutes": [
@@ -1627,18 +1805,18 @@ const WEEK = {
         "sections": [
           {
             "heading": "Esforço por série (RIR = repetições em reserva)",
-            "text": "S1–S2: 1 RIR · S3: falha + negativas auto-assistidas ou parciais"
+            "text": "S1: 1–2 RIR · S2: falha + negativas auto-assistidas ou parciais"
           },
           {
             "heading": "Aquecimento específico",
-            "text": "Sem necessidade"
+            "text": "Sem necessidade (bíceps já aquecido)"
           },
           {
             "heading": "Pontos de execução",
             "items": [
               "Encaixe a axila no topo do banco Scott sem deixar espaço vazio",
               "Desça controlando até estender o cotovelo completamente na base",
-              "Com halter unilateral, utilize a mão livre para aplicar negativas auto-assistidas na última série"
+              "Com halter unilateral, utilize a mão livre para aplicar negativas auto-assistidas na 2ª série"
             ]
           },
           {
@@ -1679,7 +1857,7 @@ const WEEK = {
           },
           {
             "heading": "Técnica de intensidade",
-            "text": "Negativas auto-assistidas (unilateral): após a falha, ajude a subida com a outra mão e desça o peso sozinho em 3 segundos por mais 2 a 3 repetições."
+            "text": "Negativas auto-assistidas (unilateral): após a falha na 2ª série, ajude a subida com a outra mão e desça o peso sozinho em 3 segundos por mais 2 a 3 repetições."
           }
         ]
       },
@@ -1692,11 +1870,11 @@ const WEEK = {
         "biSet": false,
         "intensityTechnique": null,
         "warmupSets": "Sem necessidade",
-        "workingSets": 3,
+        "workingSets": 2,
         "reps": "10–20",
         "earlySetRpe": null,
         "lastSetRpe": null,
-        "effort": "S1–S2: 1 RIR · S3: falha",
+        "effort": "S1: 1–2 RIR · S2: falha",
         "rest": "1 min",
         "restSeconds": 60,
         "substitutes": [
@@ -1716,7 +1894,7 @@ const WEEK = {
         "sections": [
           {
             "heading": "Esforço por série (RIR = repetições em reserva)",
-            "text": "S1–S2: 1 RIR · S3: falha"
+            "text": "S1: 1–2 RIR · S2: falha"
           },
           {
             "heading": "Aquecimento específico",
@@ -1759,6 +1937,95 @@ const WEEK = {
             ]
           }
         ]
+      },
+      {
+        "id": "triceps-testa-unilateral-na-polia",
+        "name": "Tríceps testa unilateral na polia",
+        "nameEn": "Single-Arm Cable Skull Crusher",
+        "tier": "S",
+        "must": false,
+        "biSet": false,
+        "intensityTechnique": "Técnica na última série",
+        "warmupSets": "1 série leve para cotovelos",
+        "workingSets": 2,
+        "reps": "8–12",
+        "earlySetRpe": null,
+        "lastSetRpe": null,
+        "effort": "S1: 1–2 RIR · S2: falha + parciais alongadas",
+        "rest": "1–1,5 min",
+        "restSeconds": 75,
+        "substitutes": [
+          {
+            "name": "Tríceps francês unilateral no cabo",
+            "tier": "S"
+          },
+          {
+            "name": "Tríceps testa com barra W",
+            "tier": "S"
+          },
+          {
+            "name": "Katana extension com cabos cruzados",
+            "tier": "A"
+          }
+        ],
+        "sections": [
+          {
+            "heading": "Esforço por série (RIR = repetições em reserva)",
+            "text": "S1: 1–2 RIR · S2: falha + parciais alongadas"
+          },
+          {
+            "heading": "Aquecimento específico",
+            "text": "1 série leve para cotovelos"
+          },
+          {
+            "heading": "Pontos de execução",
+            "items": [
+              "Ajuste a polia na altura do rosto ou ligeiramente acima; fique de costas ou levemente de lado com o braço alinhado ao cabo",
+              "Flexione o cotovelo deixando a mão recuar ao lado/atrás da cabeça até alongar totalmente a cabeça longa",
+              "Estenda o cotovelo de forma controlada sem movimentar o ombro; segure no cabo direto ou use cuff de punho"
+            ]
+          },
+          {
+            "heading": "Justificativa científica (acervo Jeff Nippard)",
+            "text": "Entrega o segundo estímulo direto semanal para o tríceps (que representa ~2/3 do volume total do braço), com tensão contínua na posição alongada e 48 horas completas de recuperação até o Supino Reto e Militar de sexta-feira.",
+            "linksLabel": "Vídeos de referência",
+            "links": [
+              {
+                "href": "https://youtu.be/OpRMRhr0Ycc",
+                "label": "Melhores e piores de tríceps"
+              },
+              {
+                "href": "https://youtu.be/S6rqpxVGKZ4",
+                "label": "Os únicos 25 exercícios que você precisa"
+              },
+              {
+                "href": "https://youtu.be/ftpH4-xFGQI",
+                "label": "A técnica mais inteligente (parciais alongadas)"
+              }
+            ]
+          },
+          {
+            "heading": "Substituições equivalentes",
+            "pairs": [
+              {
+                "name": "Tríceps francês unilateral no cabo",
+                "tier": "S"
+              },
+              {
+                "name": "Tríceps testa com barra W",
+                "tier": "S"
+              },
+              {
+                "name": "Katana extension com cabos cruzados",
+                "tier": "A"
+              }
+            ]
+          },
+          {
+            "heading": "Técnica de intensidade",
+            "text": "Parciais alongadas na 2ª série: após falhar na extensão completa, faça 3 a 5 meias repetições na metade alongada."
+          }
+        ]
       }
     ]
   },
@@ -1767,7 +2034,7 @@ const WEEK = {
     "short": "Power",
     "focus": "Terra · Supino · Agachamento · Militar · Barra Fixa",
     "block": "70 a 75 min",
-    "note": "Vindo da quinta-feira inteira de descanso e com o sábado e domingo livres pela frente. Começa pelo Levantamento Terra; o Supino fica entre o Terra e o Agachamento e descansa pernas e lombar antes do agachamento. Encerra com Desenvolvimento Militar e Barra Fixa. Apenas 3 séries de trabalho por levantamento (15 séries na sessão).",
+    "note": "Vindo da quinta-feira inteira de descanso e com o sábado e domingo livres pela frente. Começa pelo Levantamento Terra; o Supino fica entre o Terra e o Agachamento e descansa pernas e lombar antes do agachamento. Encerra com Desenvolvimento Militar e Barra Fixa. Mantido intacto em 3 séries de trabalho por levantamento (15 séries na sessão).",
     "exercises": [
       {
         "id": "levantamento-terra-convencional",
@@ -2212,20 +2479,530 @@ const WEEK = {
         ]
       }
     ]
+  },
+  "arms": {
+    "name": "Dia 5 (Opcional) · Arms & Yoke (On-Demand)",
+    "short": "Arms +",
+    "focus": "Tríceps · Bíceps · Ombro Lateral · Antebraço · Trapézio",
+    "block": "35 a 45 min",
+    "note": "Sessão opcional sob demanda (sábado ou domingo) para semanas em que você estiver descansado e quiser acelerar o físico de camiseta. Não altera a rotação automática dos 4 dias fixos. Pode alternar bíceps e tríceps em bi-sets antagonistas para finalizar em ~35 minutos.",
+    "exercises": [
+      {
+        "id": "triceps-katana-no-cabo-unilateral-ou-cruzado",
+        "name": "Tríceps Katana no cabo (unilateral ou cruzado)",
+        "nameEn": "Cable Katana Triceps Extension",
+        "tier": "S",
+        "must": false,
+        "biSet": true,
+        "intensityTechnique": "Técnica na última série",
+        "warmupSets": "1 série de rampa leve para cotovelos",
+        "workingSets": 3,
+        "reps": "8–12",
+        "earlySetRpe": null,
+        "lastSetRpe": null,
+        "effort": "S1–S2: 1–2 RIR · S3: falha + parciais alongadas",
+        "rest": "1–1,5 min (ou bi-set c/ Rosca Inclinada)",
+        "restSeconds": 75,
+        "substitutes": [
+          {
+            "name": "Tríceps francês unilateral com halter",
+            "tier": "A"
+          },
+          {
+            "name": "Skull crusher com barra W atrás da cabeça",
+            "tier": "S"
+          },
+          {
+            "name": "Extensão acima da cabeça no cabo com barra",
+            "tier": "S"
+          }
+        ],
+        "sections": [
+          {
+            "heading": "Esforço por série (RIR = repetições em reserva)",
+            "text": "S1–S2: 1–2 RIR · S3: falha + parciais alongadas"
+          },
+          {
+            "heading": "Aquecimento específico",
+            "text": "1 série de rampa leve para cotovelos"
+          },
+          {
+            "heading": "Pontos de execução",
+            "items": [
+              "Polia baixa ou média; posicione o braço elevado acima da cabeça como se sacasse uma espada",
+              "Alinhe o cotovelo ao plano da escápula sem forçar o ombro",
+              "Desça até o alongamento máximo da cabeça longa e estenda de forma limpa"
+            ]
+          },
+          {
+            "heading": "Justificativa científica (acervo Jeff Nippard)",
+            "text": "Abre o dia de braços atacando a cabeça longa do tríceps com o músculo 100% fresco (sem pré-fadiga de supinos), maximizando a tensão mecânica em alongamento.",
+            "linksLabel": "Vídeos de referência",
+            "links": [
+              {
+                "href": "https://youtu.be/OpRMRhr0Ycc",
+                "label": "Melhores e piores de tríceps"
+              },
+              {
+                "href": "https://youtu.be/ftpH4-xFGQI",
+                "label": "A técnica mais inteligente (parciais alongadas)"
+              }
+            ]
+          },
+          {
+            "heading": "Substituições equivalentes",
+            "pairs": [
+              {
+                "name": "Tríceps francês unilateral com halter",
+                "tier": "A"
+              },
+              {
+                "name": "Skull crusher com barra W atrás da cabeça",
+                "tier": "S"
+              },
+              {
+                "name": "Extensão acima da cabeça no cabo com barra",
+                "tier": "S"
+              }
+            ]
+          },
+          {
+            "heading": "Técnica de intensidade",
+            "text": "Parciais alongadas na 3ª série (3 a 5 meias repetições na metade inferior)."
+          }
+        ]
+      },
+      {
+        "id": "rosca-inclinada-com-halteres-banco-45-60",
+        "name": "Rosca inclinada com halteres (banco 45°–60°)",
+        "nameEn": "Incline Dumbbell Curl",
+        "tier": "A",
+        "must": false,
+        "biSet": true,
+        "intensityTechnique": "Técnica na última série",
+        "warmupSets": "1 série leve",
+        "workingSets": 3,
+        "reps": "8–12",
+        "earlySetRpe": null,
+        "lastSetRpe": null,
+        "effort": "S1–S2: 1–2 RIR · S3: falha + parciais alongadas",
+        "rest": "1–1,5 min (ou bi-set c/ Katana)",
+        "restSeconds": 75,
+        "substitutes": [
+          {
+            "name": "Rosca deitada no banco com halteres",
+            "tier": "A"
+          },
+          {
+            "name": "Rosca bayesiana unilateral no cabo",
+            "tier": "S"
+          },
+          {
+            "name": "Rosca direta com barra W",
+            "tier": "A"
+          }
+        ],
+        "sections": [
+          {
+            "heading": "Esforço por série (RIR = repetições em reserva)",
+            "text": "S1–S2: 1–2 RIR · S3: falha + parciais alongadas"
+          },
+          {
+            "heading": "Aquecimento específico",
+            "text": "1 série leve"
+          },
+          {
+            "heading": "Pontos de execução",
+            "items": [
+              "Apoie totalmente as costas e a cabeça no banco a 45°–60°",
+              "Deixe os braços pendurados atrás da linha do tronco para pré-alongar a cabeça longa do bíceps",
+              "Suba supinando ativamente o punho sem projetar o cotovelo para frente"
+            ]
+          },
+          {
+            "heading": "Justificativa científica (acervo Jeff Nippard)",
+            "text": "Variação complementar à Rosca Bayesiana e à Scott, entregando alto estímulo em alongamento com o bíceps fresco no dia dedicado.",
+            "linksLabel": "Vídeos de referência",
+            "links": [
+              {
+                "href": "https://youtu.be/GNO4OtYoCYk",
+                "label": "Melhores e piores de bíceps"
+              },
+              {
+                "href": "https://youtu.be/2qDA86gP_zg",
+                "label": "Como parecer enhanced sem esteroides"
+              }
+            ]
+          },
+          {
+            "heading": "Substituições equivalentes",
+            "pairs": [
+              {
+                "name": "Rosca deitada no banco com halteres",
+                "tier": "A"
+              },
+              {
+                "name": "Rosca bayesiana unilateral no cabo",
+                "tier": "S"
+              },
+              {
+                "name": "Rosca direta com barra W",
+                "tier": "A"
+              }
+            ]
+          },
+          {
+            "heading": "Técnica de intensidade",
+            "text": "Parciais alongadas na 3ª série saindo da extensão completa."
+          }
+        ]
+      },
+      {
+        "id": "elevacao-lateral-no-cabo-atras-do-corpo-ou-y-raise",
+        "name": "Elevação lateral no cabo atrás do corpo (ou Y-Raise)",
+        "nameEn": "Behind-the-Back Cable Lateral Raise / Y-Raise",
+        "tier": "S",
+        "must": false,
+        "biSet": false,
+        "intensityTechnique": "Técnica na última série",
+        "warmupSets": "1 série de ajuste",
+        "workingSets": 2,
+        "reps": "12–15",
+        "earlySetRpe": null,
+        "lastSetRpe": null,
+        "effort": "S1: 1 RIR · S2: falha + parciais alongadas",
+        "rest": "1 min",
+        "restSeconds": 60,
+        "substitutes": [
+          {
+            "name": "Cable Y-raise cruzado",
+            "tier": "S"
+          },
+          {
+            "name": "Elevação lateral com halteres (lean-in)",
+            "tier": "A"
+          },
+          {
+            "name": "Elevação lateral na máquina",
+            "tier": "S"
+          }
+        ],
+        "sections": [
+          {
+            "heading": "Esforço por série (RIR = repetições em reserva)",
+            "text": "S1: 1 RIR · S2: falha + parciais alongadas"
+          },
+          {
+            "heading": "Aquecimento específico",
+            "text": "1 série de ajuste"
+          },
+          {
+            "heading": "Pontos de execução",
+            "items": [
+              "Passe o cabo por trás do corpo com a polia na altura do punho",
+              "Eleve no plano da escápula (~30° à frente) mantendo tensão constante desde o início do movimento",
+              "Controle a volta sem relaxar o ombro no fundo"
+            ]
+          },
+          {
+            "heading": "Justificativa científica (acervo Jeff Nippard)",
+            "text": "Reforça o deltoide lateral em um ângulo distinto da máquina e do cabo frontal, construindo a largura visual do ombro sem gerar desgaste sistêmico.",
+            "linksLabel": "Vídeos de referência",
+            "links": [
+              {
+                "href": "https://youtu.be/SgyUoY0IZ7A",
+                "label": "Melhores e piores exercícios de ombro"
+              },
+              {
+                "href": "https://youtu.be/MT9ZeE5JJsI",
+                "label": "7 coisas que fizeram meus ombros crescer"
+              },
+              {
+                "href": "https://youtu.be/21lYP86dHW4",
+                "label": "Top 3 exercícios p/ deltoide 3D"
+              }
+            ]
+          },
+          {
+            "heading": "Substituições equivalentes",
+            "pairs": [
+              {
+                "name": "Cable Y-raise cruzado",
+                "tier": "S"
+              },
+              {
+                "name": "Elevação lateral com halteres (lean-in)",
+                "tier": "A"
+              },
+              {
+                "name": "Elevação lateral na máquina",
+                "tier": "S"
+              }
+            ]
+          },
+          {
+            "heading": "Técnica de intensidade",
+            "text": "Parciais alongadas na 2ª série (4 a 6 meias reps no terço inferior)."
+          }
+        ]
+      },
+      {
+        "id": "triceps-coice-unilateral-no-cabo-ou-paralelas-na-maquina",
+        "name": "Tríceps coice unilateral no cabo (ou paralelas na máquina)",
+        "nameEn": "Single-Arm Cable Triceps Kickback / Machine Dip",
+        "tier": "A",
+        "must": false,
+        "biSet": true,
+        "intensityTechnique": null,
+        "warmupSets": "Sem necessidade",
+        "workingSets": 2,
+        "reps": "10–15",
+        "earlySetRpe": null,
+        "lastSetRpe": null,
+        "effort": "S1: 1 RIR · S2: falha",
+        "rest": "1 min (ou bi-set c/ Rosca Inversa)",
+        "restSeconds": 60,
+        "substitutes": [
+          {
+            "name": "Paralelas sentado na máquina",
+            "tier": "A"
+          },
+          {
+            "name": "Tríceps pulley unilateral no cabo",
+            "tier": "A"
+          },
+          {
+            "name": "JM press na máquina Smith",
+            "tier": "A"
+          }
+        ],
+        "sections": [
+          {
+            "heading": "Esforço por série (RIR = repetições em reserva)",
+            "text": "S1: 1 RIR · S2: falha"
+          },
+          {
+            "heading": "Aquecimento específico",
+            "text": "Sem necessidade"
+          },
+          {
+            "heading": "Pontos de execução",
+            "items": [
+              "Segure diretamente na esfera do cabo sem pegador para alinhar o punho",
+              "Mantenha o braço paralelo ou ligeiramente atrás do tronco e trave o cotovelo completamente na contração final",
+              "Evite balançar o ombro; movimento exclusivo da articulação do cotovelo"
+            ]
+          },
+          {
+            "heading": "Justificativa científica (acervo Jeff Nippard)",
+            "text": "Enfatiza as cabeças lateral e medial do tríceps em contração máxima, complementando o Katana no início da sessão.",
+            "linksLabel": "Vídeos de referência",
+            "links": [
+              {
+                "href": "https://youtu.be/OpRMRhr0Ycc",
+                "label": "Melhores e piores de tríceps"
+              }
+            ]
+          },
+          {
+            "heading": "Substituições equivalentes",
+            "pairs": [
+              {
+                "name": "Paralelas sentado na máquina",
+                "tier": "A"
+              },
+              {
+                "name": "Tríceps pulley unilateral no cabo",
+                "tier": "A"
+              },
+              {
+                "name": "JM press na máquina Smith",
+                "tier": "A"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "rosca-inversa-com-barra-w-ou-cabo-antebraco",
+        "name": "Rosca inversa com barra W ou cabo (antebraço)",
+        "nameEn": "EZ-Bar or Cable Reverse Curl",
+        "tier": "A",
+        "must": false,
+        "biSet": true,
+        "intensityTechnique": null,
+        "warmupSets": "Sem necessidade",
+        "workingSets": 2,
+        "reps": "10–15",
+        "earlySetRpe": null,
+        "lastSetRpe": null,
+        "effort": "S1: 1 RIR · S2: falha",
+        "rest": "1 min (ou bi-set c/ Tríceps Coice)",
+        "restSeconds": 60,
+        "substitutes": [
+          {
+            "name": "Rosca Zottman com halteres",
+            "tier": "A"
+          },
+          {
+            "name": "Flexão de punho atrás do corpo no cabo",
+            "tier": "A"
+          },
+          {
+            "name": "Rosca martelo cruzada com halteres",
+            "tier": "A"
+          }
+        ],
+        "sections": [
+          {
+            "heading": "Esforço por série (RIR = repetições em reserva)",
+            "text": "S1: 1 RIR · S2: falha"
+          },
+          {
+            "heading": "Aquecimento específico",
+            "text": "Sem necessidade"
+          },
+          {
+            "heading": "Pontos de execução",
+            "items": [
+              "Pegada pronada (palmas para baixo) na largura dos ombros",
+              "Mantenha os punhos neutros — sem deixá-los dobrar para trás — e suba controlando o braquiorradial",
+              "Desça devagar até quase estender totalmente os cotovelos"
+            ]
+          },
+          {
+            "heading": "Justificativa científica (acervo Jeff Nippard)",
+            "text": "Foco direto no braquiorradial e nos extensores do antebraço, fundamentais para a aparência forte dos braços com camiseta.",
+            "linksLabel": "Vídeos de referência",
+            "links": [
+              {
+                "href": "https://youtu.be/GNO4OtYoCYk",
+                "label": "Melhores e piores de bíceps"
+              },
+              {
+                "href": "https://youtu.be/2qDA86gP_zg",
+                "label": "Como parecer enhanced sem esteroides"
+              }
+            ]
+          },
+          {
+            "heading": "Substituições equivalentes",
+            "pairs": [
+              {
+                "name": "Rosca Zottman com halteres",
+                "tier": "A"
+              },
+              {
+                "name": "Flexão de punho atrás do corpo no cabo",
+                "tier": "A"
+              },
+              {
+                "name": "Rosca martelo cruzada com halteres",
+                "tier": "A"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "encolhimento-de-ombros-trapezio-na-maquina-ou-halteres",
+        "name": "Encolhimento de ombros (trapézio na máquina ou halteres)",
+        "nameEn": "Machine or Dumbbell Shrug (em ângulo)",
+        "tier": "A",
+        "must": false,
+        "biSet": false,
+        "intensityTechnique": null,
+        "warmupSets": "1 série leve",
+        "workingSets": 2,
+        "reps": "10–15",
+        "earlySetRpe": null,
+        "lastSetRpe": null,
+        "effort": "S1: 1–2 RIR · S2: falha (pausa de 1 s no topo e alongamento total embaixo)",
+        "rest": "1–1,5 min",
+        "restSeconds": 75,
+        "substitutes": [
+          {
+            "name": "Kelso shrug no banco inclinado",
+            "tier": "S"
+          },
+          {
+            "name": "Encolhimento no cabo (polia baixa)",
+            "tier": "A"
+          },
+          {
+            "name": "Farmer walk pesado (se lombar estiver 100%)",
+            "tier": "B"
+          }
+        ],
+        "sections": [
+          {
+            "heading": "Esforço por série (RIR = repetições em reserva)",
+            "text": "S1: 1–2 RIR · S2: falha (pausa de 1 s no topo e alongamento total embaixo)"
+          },
+          {
+            "heading": "Aquecimento específico",
+            "text": "1 série leve"
+          },
+          {
+            "heading": "Pontos de execução",
+            "items": [
+              "Incline levemente o tronco (~10°–15°) para alinhar com as fibras superiores do trapézio (puxando para cima e levemente para trás)",
+              "Evite girar os ombros; faça trajeto linear e limpo",
+              "Deixe os ombros descerem totalmente no fundo para alongar o trapézio; se a lombar ainda estiver cansada do Terra de sexta, prefira máquina ou banco inclinado com apoio"
+            ]
+          },
+          {
+            "heading": "Justificativa científica (acervo Jeff Nippard)",
+            "text": "Completa o \"yoke\" (trapézio + ombros + pescoço), dando aspecto denso na gola da camiseta sem sobrecarregar a lombar.",
+            "linksLabel": "Vídeos de referência",
+            "links": [
+              {
+                "href": "https://youtu.be/jLvqKgW-_G8",
+                "label": "Melhores e piores exercícios de costas"
+              },
+              {
+                "href": "https://youtu.be/2qDA86gP_zg",
+                "label": "Como parecer enhanced sem esteroides"
+              }
+            ]
+          },
+          {
+            "heading": "Substituições equivalentes",
+            "pairs": [
+              {
+                "name": "Kelso shrug no banco inclinado",
+                "tier": "S"
+              },
+              {
+                "name": "Encolhimento no cabo (polia baixa)",
+                "tier": "A"
+              },
+              {
+                "name": "Farmer walk pesado (se lombar estiver 100%)",
+                "tier": "B"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "optional": true
   }
 };
 
 export const POWERBUILDING_4D = {
-  "id": "powerbuilding-4d-2026",
-  "name": "Powerbuilding · 4 dias",
+  "id": "powerbuilding-4d-2026-v2",
+  "name": "Powerbuilding · 4+1 dias",
   "level": "Powerbuilding",
   "weeksTotal": 12,
-  "schedule": ["legs","push","pull","power"],
+  "schedule": ["legs","push","pull","power","arms"],
+  "optionalDays": ["arms"],
   "dayLabels": {
   "legs": "Legs",
   "push": "Push",
   "pull": "Pull",
-  "power": "Power"
+  "power": "Power",
+  "arms": "Arms +"
 },
   "weeks": Object.fromEntries(Array.from({ length: 12 }, (_, i) => [String(i + 1), structuredClone(WEEK)]))
 };

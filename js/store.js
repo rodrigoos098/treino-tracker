@@ -16,7 +16,7 @@ const IDB_NAME = 'treino-tracker';
 const IDB_VERSION = 1;
 const IDB_STORE = 'kv';
 
-const DATA_VERSION = 5;
+const DATA_VERSION = 6;
 
 const DEFAULT_CFG = {
   theme: 'dark',
@@ -277,7 +277,8 @@ function migrateToV3(cfg, meta, plan) {
   const schedule = nextPlan.schedule || ['legs'];
   const firstDay = schedule[0] || 'legs';
 
-  if (swapped) {
+  const upgradeFromSameLineage = swapped && plan && plan.id === 'powerbuilding-4d-2026';
+  if (swapped && !upgradeFromSameLineage) {
     nextCfg.currentWeek = 1;
     nextCfg.currentDay = firstDay;
     nextCfg.lastWorkoutId = null;
