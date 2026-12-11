@@ -128,6 +128,18 @@ function confirmDeleteSession(session, onRenderAll) {
   if (confirm) confirm.onclick = () => deleteSession(session, onRenderAll);
 }
 
+function sessionSummary(session) {
+  const totals = sessionTotals(session);
+  const duration = Number(session.durationSec) || Number(session.durationMin) * 60;
+  const parts = [formatDate(session.date)];
+  if (session.week) parts.push('Semana ' + session.week);
+  if (session.dayId) parts.push(dayLabel(session.dayId));
+  if (duration > 0) parts.push(formatDuration(duration));
+  parts.push(totals.sets + (totals.sets === 1 ? ' série' : ' séries'));
+  parts.push(number.format(totals.volume) + ' ' + (state.cfg.unit || 'kg'));
+  return esc(parts.join(' · '));
+}
+
 function showSessionDetail(session, onRenderAll) {
   const sets = (session.exercises || []).map(ex => {
     const lines = (ex.sets || []).map((s, i) => {
@@ -146,12 +158,7 @@ function showSessionDetail(session, onRenderAll) {
     return '<div class="card" style="margin-bottom:8px"><div class="card-title">' + esc(ex.name) + '</div>' + note + lines + '</div>';
   }).join('');
   openModal('<h3>' + esc(session.workoutName || 'Sessão') + '</h3>' +
-    '<p class="subtitle" style="margin-bottom:12px">' + esc(formatDate(session.date)) +
-    (session.week ? ' · Semana ' + esc(session.week) : '') +
-    (session.dayId ? ' · ' + esc(dayLabel(session.dayId)) : '') +
-    ' · ' +
-    (Number(session.durationMin) || Math.round((session.durationSec || 0) / 60)) + ' min · ' +
-    number.format(sessionTotals(session).volume) + ' ' + esc(state.cfg.unit || 'kg') + '</p>' +
+    '<p class="subtitle" style="margin-bottom:12px">' + sessionSummary(session) + '</p>' +
     (sets || '<div class="empty-state">Sem detalhes de exercícios</div>') +
     '<button type="button" class="btn btn-danger btn-block" id="hist-delete" style="margin-top:12px">Apagar sessão</button>' +
     '<button type="button" class="btn btn-secondary btn-block" id="hist-close" style="margin-top:8px">Fechar</button>');
@@ -172,13 +179,10 @@ export function renderHistorico() {
     .filter(({ session }) => !filter || session.date?.startsWith(filter))
     .sort((a, b) => b.session.date.localeCompare(a.session.date));
   const list = visible.map(({ session: s, index }) => {
-    const totals = sessionTotals(s);
-    const duration = formatDuration(s.durationSec || (s.durationMin || 0) * 60);
     return `<button type="button" class="history-item" data-session="${escAttr(s.id)}" data-index="${index}">
       <span class="history-item-title">${esc(s.workoutName || 'Treino')}
         ${isRestSession(s) ? '<span class="badge">Descanso</span>' : ''}</span>
-      <span class="history-item-meta">${esc(formatDate(s.date))}${s.week ? ' · Semana ' + esc(s.week) : ''}
-        ${s.dayId ? ' · ' + esc(dayLabel(s.dayId)) : ''} · ${duration} · ${totals.sets} séries · ${number.format(totals.volume)} ${esc(state.cfg.unit || 'kg')}</span>
+      <span class="history-item-meta">${sessionSummary(s)}</span>
     </button>`;
   }).join('');
   const title = selectedDay ? formatDate(selectedDay) : selectedMonth ? 'Sessões do mês' : 'Todas as sessões';
