@@ -5,6 +5,8 @@ const ASSETS = [
   './css/app.css',
   './css/workout.css',
   './css/progression.css',
+  './css/analytics.css',
+  './js/analytics.js',
   './js/app.js',
   './js/store.js',
   './js/utils.js',
