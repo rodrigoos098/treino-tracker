@@ -2,7 +2,7 @@ import { state } from './store.js';
 import { todayISO } from './utils.js';
 import { collectLogSessions, lastSlotLog, substituteIndexFromLog, performedFromChoice } from './performed.js';
 
-export const SCHEDULE = ['legs', 'push', 'pull', 'power'];
+export const SCHEDULE = ['legs', 'push', 'pull', 'power', 'arms'];
 
 const REST_DAY_IDS = new Set(['rest', 'rest-qui', 'rest-sab', 'rest-dom']);
 
@@ -10,9 +10,19 @@ export function isRestDayId(dayId) {
   return REST_DAY_IDS.has(dayId);
 }
 
+export function isOptionalDayId(dayId) {
+  const opt = state.plan?.optionalDays;
+  return Array.isArray(opt) && opt.includes(dayId);
+}
+
 export function getSchedule() {
   const schedule = state.plan?.schedule || SCHEDULE;
   return schedule.filter((id) => !isRestDayId(id));
+}
+
+export function getCoreSchedule() {
+  const core = getSchedule().filter((id) => !isOptionalDayId(id));
+  return core.length ? core : getSchedule();
 }
 
 export function defaultDayId() {
@@ -28,7 +38,8 @@ export function dayLabel(dayId) {
     legs: 'Legs',
     push: 'Push',
     pull: 'Pull',
-    power: 'Power'
+    power: 'Power',
+    arms: 'Arms +'
   };
   return labels[dayId] || dayId;
 }
@@ -52,6 +63,7 @@ export function getDayWorkout(weekNum, dayId) {
     block: day.block || null,
     note: day.note || null,
     exercises: day.exercises || [],
+    optional: day.optional === true || isOptionalDayId(dayId),
     isRest: day.isRest === true || isRestDayId(dayId)
   };
 }
@@ -80,7 +92,7 @@ export function shortWorkoutName(day) {
 }
 
 export function nextDayInSchedule(dayId) {
-  const schedule = getSchedule();
+  const schedule = getCoreSchedule();
   const idx = schedule.indexOf(dayId);
   if (idx < 0) return { weekDelta: 0, dayId: schedule[0] };
   if (idx >= schedule.length - 1) {

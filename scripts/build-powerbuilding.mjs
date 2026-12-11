@@ -105,7 +105,8 @@ const WEEK = {
   legs: trainingDay('legs', 'Legs'),
   push: trainingDay('push', 'Push'),
   pull: trainingDay('pull', 'Pull'),
-  power: trainingDay('full', 'Power')
+  power: trainingDay('full', 'Power'),
+  arms: { ...trainingDay('arms', 'Arms +'), optional: true }
 };
 
 const ids = new Set();
@@ -120,16 +121,18 @@ for (const day of Object.values(WEEK)) {
 }
 
 const program = {
-  id: 'powerbuilding-4d-2026',
-  name: 'Powerbuilding · 4 dias',
+  id: 'powerbuilding-4d-2026-v2',
+  name: 'Powerbuilding · 4+1 dias',
   level: 'Powerbuilding',
   weeksTotal: 12,
-  schedule: ['legs', 'push', 'pull', 'power'],
+  schedule: ['legs', 'push', 'pull', 'power', 'arms'],
+  optionalDays: ['arms'],
   dayLabels: {
     legs: 'Legs',
     push: 'Push',
     pull: 'Pull',
-    power: 'Power'
+    power: 'Power',
+    arms: 'Arms +'
   },
   weeks: { '1': WEEK }
 };
@@ -143,6 +146,7 @@ export const POWERBUILDING_4D = {
   "level": ${JSON.stringify(program.level)},
   "weeksTotal": 12,
   "schedule": ${JSON.stringify(program.schedule)},
+  "optionalDays": ${JSON.stringify(program.optionalDays)},
   "dayLabels": ${JSON.stringify(program.dayLabels, null, 2)},
   "weeks": Object.fromEntries(Array.from({ length: 12 }, (_, i) => [String(i + 1), structuredClone(WEEK)]))
 };
