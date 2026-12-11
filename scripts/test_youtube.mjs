@@ -31,22 +31,21 @@ const fallback = youtubeDropdownHtml('https://example.com/x', 'hoje:x');
 assert(fallback.includes('href="https://example.com/x"'), 'fallback link');
 assert(youtubeDropdownHtml('', 'k') === '', 'empty url');
 
-const { BBTS_BEGINNER } = await import('../js/data/bbts-beginner.js');
-const days = ['upper', 'lower', 'pull', 'push', 'legs'];
-let urls = 0;
-for (let w = 1; w <= 12; w++) {
-  const week = BBTS_BEGINNER.weeks[String(w)];
-  for (const d of days) {
-    for (const ex of week[d].exercises) {
-      const all = [ex, ...(ex.substitutes || [])];
-      for (const item of all) {
-        if (!item.youtubeUrl) continue;
-        urls++;
-        assert(youtubeVideoId(item.youtubeUrl), 'unparsed ' + item.youtubeUrl);
-      }
-    }
-  }
+const { POWERBUILDING_4D } = await import('../js/data/powerbuilding-4d.js');
+const urls = [];
+(function walk(node) {
+  if (!node || typeof node !== 'object') return;
+  if (typeof node.href === 'string') urls.push(node.href);
+  if (typeof node.youtubeUrl === 'string') urls.push(node.youtubeUrl);
+  const list = Array.isArray(node) ? node : Object.values(node);
+  list.forEach(walk);
+})(POWERBUILDING_4D);
+let parsed = 0;
+for (const url of urls) {
+  if (!/youtu(\.be|be\.com)/.test(url)) continue;
+  parsed++;
+  assert(youtubeVideoId(url), 'unparsed ' + url);
 }
-assert(urls > 100, 'expected many youtube urls');
+assert(parsed > 20, 'expected program youtube urls');
 
-console.log('OK youtube helpers', urls, 'program urls');
+console.log('OK youtube helpers', parsed, 'program urls');

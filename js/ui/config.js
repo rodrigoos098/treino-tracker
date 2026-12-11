@@ -1,11 +1,12 @@
 import {
   state, KEYS, savePlan, saveLogs, saveCfg, saveSessions, saveMeta,
   isValidProgram, isValidLogs, idbDelete, getDefaultCfg, DATA_VERSION,
-  stripRestDaysFromProgram
+  stripRestDaysFromProgram, clearActiveDraft
 } from '../store.js';
 import { DEFAULT_PROGRAM } from '../defaults.js';
 import { jumpToWeekDay, getWorkoutPlan, defaultDayId, weeksTotal, dayLabel } from '../plan.js';
-import { pageHeader, toast, todayISO } from '../utils.js';
+import { pageHeader, toast, todayISO, openModal, closeModal } from '../utils.js';
+import { endSession } from '../session.js';
 import { backfillPerformedMeta } from '../performed.js';
 
 const BACKUP_REMINDER_DAYS = 7;
@@ -35,7 +36,7 @@ export function renderConfig() {
   el.innerHTML = pageHeader('Configurações', 'Preferências e backup dos dados') +
     reminder +
     '<div class="config-section"><h3>Programa</h3>' +
-    '<p class="about-text">' + (state.plan?.name || 'Powerbuilding · 4 dias') + ' · Semana ' + (state.cfg.currentWeek || 1) +
+    '<p class="about-text">' + (state.plan?.name || 'Powerbuilding · 4+1 dias') + ' · Semana ' + (state.cfg.currentWeek || 1) +
     '/' + weeksTotal() + ' · Dia: ' + dayLabel(state.cfg.currentDay || defaultDayId()) +
     '<br>Início: ' + started + '</p></div>' +
     '<div class="config-section"><h3>Aparência</h3>' +
@@ -45,6 +46,7 @@ export function renderConfig() {
     '<div class="form-group"><label>Descanso padrão (fallback, segundos)</label>' +
     '<input type="number" id="cfg-rest" min="30" max="600" step="15" value="' + rest + '"></div>' +
     toggleHtml('toggle-vibrate', !!state.cfg.vibrate, 'Vibração no fim do descanso') +
+    toggleHtml('toggle-sound', state.cfg.restSound !== false, 'Som no fim do descanso') +
     toggleHtml('toggle-wakelock', !!state.cfg.wakeLock, 'Manter tela ligada na sessão') +
     '</div>' +
     '<div class="config-section"><h3>Dados</h3>' +
@@ -55,7 +57,7 @@ export function renderConfig() {
     '<div class="btn-group"><button class="btn btn-secondary btn-block" id="import-backup">Importar backup</button></div>' +
     '<div class="btn-group"><button class="btn btn-danger btn-block" id="reset-data">Resetar dados</button></div></div>' +
     '<div class="config-section"><h3>Sobre</h3>' +
-    '<p class="about-text">Treino Tracker · Powerbuilding 4 dias · Offline-first. Atualizações do PWA não apagam seu histórico. O caderno completo fica na aba Consulta.</p></div>';
+    '<p class="about-text">Treino Tracker · Powerbuilding 4+1 dias · Offline-first. Atualizações do PWA não apagam seu histórico. O caderno completo fica na aba Consulta.</p></div>';
 }
 
 async function exportBackup() {
@@ -160,6 +162,9 @@ async function importBackup(file, onRenderAll) {
       }
       state.draftSets = {};
       state.substituteChoice = {};
+      state.exerciseNotes = {};
+      clearActiveDraft();
+      await endSession();
       onRenderAll();
       toast('Backup importado com sucesso');
     } catch {
@@ -170,7 +175,6 @@ async function importBackup(file, onRenderAll) {
 }
 
 async function resetData(onRenderAll) {
-  if (!confirm('Isso apaga histórico e configurações e reinstala o plano Powerbuilding de 4 dias. Continuar?')) return;
   for (const key of Object.values(KEYS)) {
     localStorage.removeItem(key);
     await idbDelete(key);
@@ -188,9 +192,28 @@ async function resetData(onRenderAll) {
   state.browseDay = defaultDayId();
   state.draftSets = {};
   state.substituteChoice = {};
+  state.exerciseNotes = {};
+  clearActiveDraft();
+  await endSession();
   await Promise.all([savePlan(), saveLogs(), saveCfg(), saveSessions(), saveMeta()]);
   onRenderAll();
-  toast('Dados resetados · Powerbuilding 4 dias');
+  toast('Dados resetados · Powerbuilding 4+1 dias');
+}
+
+function confirmReset(onRenderAll) {
+  openModal(
+    '<h3>Resetar dados?</h3>' +
+    '<p class="subtitle" style="margin-bottom:12px">Isso apaga histórico e configurações e reinstala o plano Powerbuilding de 4+1 dias. Continuar?</p>' +
+    '<button type="button" class="btn btn-danger btn-block" id="reset-confirm">Apagar e reinstalar</button>' +
+    '<button type="button" class="btn btn-secondary btn-block" id="reset-cancel" style="margin-top:8px">Cancelar</button>'
+  );
+  const cancel = document.getElementById('reset-cancel');
+  const confirm = document.getElementById('reset-confirm');
+  if (cancel) cancel.onclick = closeModal;
+  if (confirm) confirm.onclick = () => {
+    closeModal();
+    resetData(onRenderAll);
+  };
 }
 
 export function bindConfigEvents(root, { onRenderAll }) {
@@ -207,6 +230,12 @@ export function bindConfigEvents(root, { onRenderAll }) {
       renderConfig();
       return;
     }
+    if (e.target.id === 'toggle-sound') {
+      state.cfg.restSound = state.cfg.restSound === false;
+      await saveCfg();
+      renderConfig();
+      return;
+    }
     if (e.target.id === 'toggle-wakelock') {
       state.cfg.wakeLock = !state.cfg.wakeLock;
       await saveCfg();
@@ -218,7 +247,7 @@ export function bindConfigEvents(root, { onRenderAll }) {
       document.getElementById('import-file').click();
       return;
     }
-    if (e.target.id === 'reset-data') await resetData(onRenderAll);
+    if (e.target.id === 'reset-data') confirmReset(onRenderAll);
   });
 
   root.addEventListener('change', async (e) => {

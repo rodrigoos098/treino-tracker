@@ -1,5 +1,6 @@
-import { state, loadAll, saveMeta } from './store.js';
+import { state, loadAll, saveMeta, loadActiveDraft } from './store.js';
 import { getWorkoutPlan, getSchedule } from './plan.js';
+import { activeSession, restoreActiveSession, armForegroundGestures } from './session.js';
 import { closeModal } from './utils.js';
 import { renderHoje, bindHojeEvents } from './ui/hoje.js';
 import { renderPlano, bindPlanoEvents } from './ui/plano.js';
@@ -43,6 +44,9 @@ function bindNav() {
 function bindModal() {
   document.getElementById('modal-overlay').addEventListener('click', (e) => {
     if (e.target.id === 'modal-overlay') closeModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeModal();
   });
 }
 
@@ -89,13 +93,45 @@ async function registerSW() {
   }
 }
 
+function applyActiveDraft(draft) {
+  if (!draft || typeof draft !== 'object') return;
+  if (draft.draftSets && typeof draft.draftSets === 'object' && !Array.isArray(draft.draftSets)) {
+    const next = {};
+    Object.entries(draft.draftSets).forEach(([key, rows]) => {
+      if (Array.isArray(rows)) next[key] = rows;
+    });
+    state.draftSets = next;
+  }
+  if (draft.substituteChoice && typeof draft.substituteChoice === 'object' && !Array.isArray(draft.substituteChoice)) {
+    state.substituteChoice = draft.substituteChoice;
+  }
+  if (draft.exerciseNotes && typeof draft.exerciseNotes === 'object' && !Array.isArray(draft.exerciseNotes)) {
+    const notes = {};
+    Object.entries(draft.exerciseNotes).forEach(([id, text]) => {
+      if (typeof text === 'string') notes[id] = text;
+    });
+    state.exerciseNotes = notes;
+  }
+  if (typeof draft.selectedWorkout === 'string' && getWorkoutPlan(draft.selectedWorkout)) {
+    state.selectedWorkout = draft.selectedWorkout;
+  }
+}
+
 async function init() {
   await loadAll();
+  const draft = loadActiveDraft();
   const firstDay = getSchedule()[0] || 'legs';
   state.selectedWorkout = state.cfg.currentDay || firstDay;
   if (!getWorkoutPlan(state.selectedWorkout)) {
     state.selectedWorkout = firstDay;
     state.cfg.currentDay = firstDay;
+  }
+  if (draft) {
+    applyActiveDraft(draft);
+    if (draft.activeSession) await restoreActiveSession(draft.activeSession);
+  }
+  if (activeSession.startedAt && activeSession.workoutId && getWorkoutPlan(activeSession.workoutId)) {
+    state.selectedWorkout = activeSession.workoutId;
   }
   if (state.meta && !state.meta.migratedAt) {
     state.meta.migratedAt = new Date().toISOString();
@@ -104,6 +140,7 @@ async function init() {
 
   const onRenderAll = () => renderAll();
 
+  armForegroundGestures();
   bindNav();
   bindModal();
   bindHojeEvents(document.getElementById('screen-hoje'), { onRenderAll });

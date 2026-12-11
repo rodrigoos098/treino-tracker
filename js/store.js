@@ -24,6 +24,7 @@ const DEFAULT_CFG = {
   lastWorkoutId: null,
   restSeconds: 90,
   vibrate: true,
+  restSound: true,
   lastBackupAt: null,
   wakeLock: true,
   currentWeek: 1,
@@ -51,7 +52,9 @@ export const state = {
   chartPeriod: 90,
   draftSets: {},
   /** session-only substitute override: { [exId]: substituteIndex|null } */
-  substituteChoice: {}
+  substituteChoice: {},
+  /** optional note for the next time this exercise shows up in Hoje: { [exId]: string } */
+  exerciseNotes: {}
 };
 
 let dbPromise = null;
@@ -404,3 +407,47 @@ export function getDefaultCfg() {
 }
 
 export { DATA_VERSION };
+
+/** Rascunho da sessão em andamento. Fora de KEYS para não entrar no backup nem no idb principal. */
+export const ACTIVE_DRAFT_KEY = 'tt_active_draft_v1';
+const ACTIVE_DRAFT_TTL_MS = 18 * 60 * 60 * 1000;
+
+export function saveActiveDraft(sessionSnapshot = null) {
+  try {
+    const payload = {
+      savedAt: Date.now(),
+      selectedWorkout: state.selectedWorkout,
+      draftSets: state.draftSets,
+      substituteChoice: state.substituteChoice,
+      exerciseNotes: state.exerciseNotes,
+      activeSession: sessionSnapshot
+    };
+    localStorage.setItem(ACTIVE_DRAFT_KEY, JSON.stringify(payload));
+  } catch {
+    /* ignore quota errors */
+  }
+}
+
+export function clearActiveDraft() {
+  try {
+    localStorage.removeItem(ACTIVE_DRAFT_KEY);
+  } catch {
+    /* ignore */
+  }
+}
+
+export function loadActiveDraft() {
+  let raw = null;
+  try {
+    raw = localStorage.getItem(ACTIVE_DRAFT_KEY);
+  } catch {
+    return null;
+  }
+  const parsed = safeParse(raw, null);
+  if (!parsed || typeof parsed !== 'object') return null;
+  if (typeof parsed.savedAt !== 'number' || Date.now() - parsed.savedAt > ACTIVE_DRAFT_TTL_MS) {
+    clearActiveDraft();
+    return null;
+  }
+  return parsed;
+}

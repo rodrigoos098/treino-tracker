@@ -2,7 +2,7 @@ import { state, saveLogs, saveSessions } from '../store.js';
 import { pageHeader, formatDate, esc, escAttr, openModal, closeModal, todayISO, toast } from '../utils.js';
 import { formatDuration } from '../session.js';
 import { reconcileLogsAfterSessionRemoval } from '../performed.js';
-import { getWorkoutPlan, isDraftUntouched, seedDraftFromLast } from '../plan.js';
+import { getWorkoutPlan, isDraftUntouched, seedDraftFromLast, getSchedule, dayLabel, isOptionalDayId } from '../plan.js';
 
 function localISO(d) {
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -12,14 +12,42 @@ function trainingSessions() {
   return (state.sessions || []).filter(s => !s.isRest);
 }
 
-function weekSummary() {
+function weekStartISO() {
   const start = new Date();
   start.setHours(0, 0, 0, 0);
   start.setDate(start.getDate() - ((start.getDay() + 6) % 7)); // Monday
-  const startISO = localISO(start);
-  const sessions = trainingSessions().filter(s => s.date >= startISO);
+  return localISO(start);
+}
+
+function weekSessions() {
+  const startISO = weekStartISO();
+  return trainingSessions().filter(s => s.date >= startISO);
+}
+
+function weekSummary() {
+  const sessions = weekSessions();
   const volume = sessions.reduce((acc, s) => acc + (s.totalVolume || 0), 0);
   return { count: sessions.length, volume: Math.round(volume) };
+}
+
+function weekChecklistHtml() {
+  const sessions = weekSessions();
+  const done = new Set();
+  sessions.forEach(s => {
+    if (s.dayId) done.add(s.dayId);
+    if (s.workoutId) done.add(s.workoutId);
+  });
+  const sets = sessions.reduce((acc, s) => acc + (Number(s.totalSets) || 0), 0);
+  const chips = getSchedule().map(id => {
+    const hit = done.has(id);
+    const cls = hit ? (isOptionalDayId(id) ? ' done-optional' : ' done') : '';
+    return '<span class="week-chip' + cls + '">' + esc(dayLabel(id)) + '</span>';
+  }).join('');
+  return '<div class="card week-check">' +
+    '<div class="card-header"><span class="card-title">Semana atual</span></div>' +
+    '<div class="week-chips" aria-label="Dias feitos nesta semana">' + chips + '</div>' +
+    '<div class="week-check-total">' + sets + ' séries válidas nesta semana</div>' +
+    '</div>';
 }
 
 function streakDays() {
@@ -108,13 +136,16 @@ function showSessionDetail(session, onRenderAll) {
     const lines = (ex.sets || []).map((s, i) => {
       const parts = ['#' + (i + 1)];
       if (s.warmup) parts.push('W');
-      if (s.kg != null) parts.push(s.kg + 'kg');
+      if (s.kg != null) parts.push(s.kg + (state.cfg.unit || 'kg'));
       parts.push((s.reps || 0) + ' reps');
       if (s.rpe != null) parts.push('RPE ' + s.rpe);
       if (s.note) parts.push('· ' + s.note);
       return '<div class="exercise-meta">' + esc(parts.join(' ')) + '</div>';
     }).join('');
-    return '<div class="card" style="margin-bottom:8px"><div class="card-title">' + esc(ex.name) + '</div>' + lines + '</div>';
+    const note = ex.exerciseNote
+      ? '<div class="prev-note"><div class="prev-note-kicker">Nota do exercício</div><p class="prev-note-text">' + esc(ex.exerciseNote) + '</p></div>'
+      : '';
+    return '<div class="card" style="margin-bottom:8px"><div class="card-title">' + esc(ex.name) + '</div>' + note + lines + '</div>';
   }).join('');
   openModal('<h3>' + esc(session.workoutName || 'Sessão') + '</h3>' +
     '<p class="subtitle" style="margin-bottom:12px">' + formatDate(session.date) +
@@ -161,7 +192,7 @@ export function renderHistorico() {
       '<div class="stat-box"><div class="stat-value">' + week.count + '</div><div class="stat-label">Sessões (semana)</div></div>' +
       '<div class="stat-box"><div class="stat-value">' + week.volume + '</div><div class="stat-label">Volume (semana)</div></div>' +
       '<div class="stat-box"><div class="stat-value">' + streak + '</div><div class="stat-label">Streak (dias)</div></div>' +
-    '</div>' + list;
+    '</div>' + weekChecklistHtml() + list;
 }
 
 export function bindHistoricoEvents(root, { onRenderAll } = {}) {

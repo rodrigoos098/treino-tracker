@@ -159,5 +159,48 @@ export function openModal(html) {
 }
 
 export function closeModal() {
-  document.getElementById('modal-overlay').classList.remove('open');
+  const overlay = document.getElementById('modal-overlay');
+  if (overlay) overlay.classList.remove('open');
+}
+
+export function calcWarmupRamp(targetKg, mode = 'hypertrophy') {
+  const kg = Number(targetKg) || 0;
+  if (kg <= 0) return [];
+  const round25 = (v) => Math.max(2.5, Math.round(v / 2.5) * 2.5);
+  if (mode === 'power') {
+    const steps = [
+      { label: 'Barra vazia', kg: 20, reps: '8–10 reps', rest: '30 s' },
+      { label: '50%', kg: round25(kg * 0.5), reps: '5–6 reps', rest: '45 s' },
+      { label: '70%', kg: round25(kg * 0.7), reps: '3–4 reps', rest: '1 min' },
+      { label: '82%', kg: round25(kg * 0.82), reps: '1–2 reps', rest: '1–2 min' },
+      { label: '90% (pré-Top Set)', kg: round25(kg * 0.9), reps: '1 rep', rest: '2–3 min' }
+    ];
+    return steps.filter((s, i) => i === 0 || s.kg < kg);
+  }
+  if (mode === 'short') {
+    return [
+      { label: '60%', kg: round25(kg * 0.6), reps: '5 reps', rest: 'sem pausa' },
+      { label: '85%', kg: round25(kg * 0.85), reps: '2 reps', rest: '2 min antes da válida' }
+    ];
+  }
+  return [
+    { label: '50%', kg: round25(kg * 0.5), reps: '8 reps', rest: 'sem pausa' },
+    { label: '62,5%', kg: round25(kg * 0.625), reps: '6 reps', rest: 'sem pausa' },
+    { label: '75%', kg: round25(kg * 0.75), reps: '4 reps', rest: 'sem pausa' },
+    { label: '87,5%', kg: round25(kg * 0.875), reps: '2 reps', rest: '2–3 min antes da válida' }
+  ];
+}
+
+export function calcPlatesPerSide(totalKg, barKg = 20) {
+  let rem = (Number(totalKg) - barKg) / 2;
+  if (rem <= 0) return [];
+  const plates = [25, 20, 15, 10, 5, 2.5, 1.25];
+  const out = [];
+  for (const p of plates) {
+    while (rem >= p - 0.001) {
+      out.push(p);
+      rem -= p;
+    }
+  }
+  return out;
 }
