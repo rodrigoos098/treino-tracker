@@ -21,7 +21,7 @@ function previousComparison(record) {
     ${seconds < 0 ? '−' : '+'}${formatDuration(Math.abs(seconds))} de duração.</p>`;
 }
 
-export function snapshotExercise(day, ex) {
+function snapshotExercise(day, ex) {
   const performed = currentPerformed(ex);
   const sets = state.draftSets[getDraftKey(day.id, ex.id)]
     .filter(s => !s.warmup && (s.done || s.note?.trim()))
@@ -40,7 +40,7 @@ export function snapshotExercise(day, ex) {
   };
 }
 
-function buildResult(day) {
+export function buildResult(day) {
   const exercises = [];
   const logs = { ...state.logs };
   const cfg = { ...state.cfg, lastWorkoutId: day.id };
@@ -48,26 +48,25 @@ function buildResult(day) {
   const hits = [];
   const suggestions = [];
   const endedAt = Date.now();
+  for (const ex of orderedExercises(day)) {
+    const snapshot = snapshotExercise(day, ex);
+    const { sets, name, performedKey, exerciseNote } = snapshot;
+    if (!sets.length && !exerciseNote) continue;
+    exercises.push(snapshot);
+    const prs = detectPRs(ex.id, sets, performedKey);
+    if (prs.length) hits.push({ name, prs });
+    const hint = suggestProgression(ex, sets, incrementFor(ex), cfg.unit);
+    if (hint) suggestions.push(`${name}: ${number(hint.suggestedKg)} ${cfg.unit}`);
+  }
   const record = buildSessionRecord({
     workoutId: day.id, dayId: day.id, week: day.week,
     workoutName: `S${day.week} · ${day.short || day.name}`,
-    startedAt: activeSession.startedAt, endedAt,
-    exercises: orderedExercises(day).map(ex => {
-      const snapshot = snapshotExercise(day, ex);
-      const { sets, name, performedKey, substituteIndex, exerciseNote } = snapshot;
-      if (!sets.length && !exerciseNote) return null;
-      const prs = detectPRs(ex.id, sets, performedKey);
-      if (prs.length) hits.push({ name, prs });
-      const hint = suggestProgression(ex, sets, incrementFor(ex), cfg.unit);
-      if (hint) suggestions.push(`${name}: ${number(hint.suggestedKg)} ${cfg.unit}`);
-      exercises.push({ id: ex.id, sets, performedName: name, performedKey, substituteIndex, exerciseNote });
-      return snapshot;
-    }).filter(Boolean)
+    startedAt: activeSession.startedAt, endedAt, exercises
   });
-  for (const { id, ...entry } of exercises) {
+  for (const { id, name, ...entry } of exercises) {
     // Logs retain the latest entry per movement slot/date; sessions keep each snapshot.
     logs[id] = (logs[id] || []).filter(s => s.date !== record.date);
-    logs[id].push({ ...entry, date: record.date, loggedAt: endedAt });
+    logs[id].push({ ...entry, performedName: name, date: record.date, loggedAt: endedAt });
   }
   return { record, cfg, logs, hits, suggestions };
 }
@@ -114,7 +113,7 @@ export function reviewWorkout(day, onRenderAll, showRecap) {
   const pending = day.exercises.some(ex => state.draftSets[getDraftKey(day.id, ex.id)]
     .some(s => !s.done && Number(s.reps) > 0));
   openModal(`<h3>Finalizar ${esc(day.short)}?</h3>
-    <p class="subtitle">${done} de ${total} séries concluídas. ${pending ? 'Há repetições sem confirmação. ' : ''}Só as séries marcadas com ✓ entram no volume e nos recordes.</p>
+    <p class="subtitle">${done} de ${total} séries concluídas. ${pending ? 'As repetições sem confirmação serão descartadas. ' : ''}Só as séries marcadas com ✓ entram no volume e nos recordes.</p>
     <div class="finish-options">
       ${done ? `<button class="btn btn-primary" id="confirm-save">${done < total ? 'Salvar treino parcial' : 'Salvar treino'}</button>` : ''}
       <button class="btn btn-secondary" id="continue-session">Continuar treinando</button>

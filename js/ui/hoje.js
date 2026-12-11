@@ -33,7 +33,12 @@ function persistDraft() {
 }
 
 function ensureSessionClock() {
-  if (!activeSession.startedAt || window.__sessionClock) return;
+  if (!activeSession.startedAt) {
+    clearInterval(window.__sessionClock);
+    window.__sessionClock = null;
+    return;
+  }
+  if (window.__sessionClock) return;
   window.__sessionClock = setInterval(() => {
     const clock = document.getElementById('session-clock');
     if (clock && activeSession.startedAt) clock.textContent = formatDuration(getSessionDurationSec());
@@ -129,7 +134,8 @@ const ICON_TROPHY = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none"
 
 function showRecap(hits, summary) {
   const total = hits.reduce((n, h) => n + h.prs.length, 0);
-  const subtitle = total === 1 ? '1 recorde batido nesta sessão' : total + ' recordes batidos nesta sessão';
+  const subtitle = total === 0 ? 'Sessão registrada no histórico' :
+    total === 1 ? '1 recorde batido nesta sessão' : total + ' recordes batidos nesta sessão';
   const cards = hits.map(hit => {
     const rows = hit.prs.map(pr => {
       const prev = pr.previousDisplay
@@ -236,17 +242,19 @@ function renderRirPills(key, setIdx, rpe) {
     '</div></div>';
 }
 
-function renderSetRow(ex, key, s, i, isLastWorking, prevSet) {
+function renderSetRow(ex, key, s, i, isLastWorking, prevSet, expanded) {
   const done = !!s.done;
   const prevText = prevSetLabel(ex, prevSet);
   const current = [ex.bodyweight ? '' : `${s.kg || 0} ${unit()}`, `${s.reps} reps`,
     s.rpe !== '' && s.rpe != null ? `${10 - Number(s.rpe)} RIR` : ''].filter(Boolean).join(' · ');
-  return `<details class="set-row-v2${done ? ' done' : ''}" data-key="${escAttr(key)}" data-set="${i}" ${done ? '' : 'open'}>
+  const toggle = `<button type="button" class="btn btn-block ${done ? 'btn-secondary' : 'btn-primary'}" data-action="toggle-done"
+    data-key="${escAttr(key)}" data-set="${i}" data-ex="${escAttr(ex.id)}">${done ? 'Desmarcar e editar' : '✓ Concluir série'}</button>`;
+  return `<details class="set-row-v2${done ? ' done' : ''}" data-key="${escAttr(key)}" data-set="${i}" ${expanded ? 'open' : ''}>
     <summary class="set-row-top">
       <span class="set-num">${done ? '✓ ' : ''}Série ${i + 1}${isLastWorking && !done ? ' · última' : ''}</span>
       <span class="set-prev">${esc(done ? current : prevText)}</span>
     </summary>
-    <div class="set-editor">
+    <div class="set-editor">${done ? (s.note ? `<p class="subtitle">${esc(s.note)}</p>` : '') : `
       <div class="set-row-fields${ex.bodyweight ? ' bw' : ''}">
         ${renderStepper(key, i, 'kg', s.kg, incrementFor(ex), ex.bodyweight)}
         ${renderStepper(key, i, 'reps', s.reps, 1, false, prevSet?.reps)}
@@ -258,8 +266,8 @@ function renderSetRow(ex, key, s, i, isLastWorking, prevSet) {
           <input type="text" aria-label="Nota da série ${i + 1}" data-key="${escAttr(key)}" data-set="${i}" data-field="note" value="${escAttr(s.note || '')}" placeholder="Opcional" maxlength="160">
         </details>
       </div>
-      <button type="button" class="btn btn-block ${done ? 'btn-secondary' : 'btn-primary'}" data-action="toggle-done"
-        data-key="${escAttr(key)}" data-set="${i}" data-ex="${escAttr(ex.id)}">${done ? 'Desmarcar série' : '✓ Concluir série'}</button>
+      `}
+      ${toggle}
     </div>
   </details>`;
 }
@@ -390,7 +398,8 @@ function exerciseCard(dayPlan, ex) {
   const lastWorkingIdx = draft.length ? draft.length - 1 : -1;
 
   const prevSets = getLastWorkingSets(ex);
-  const setsHtml = draft.map((s, i) => renderSetRow(ex, key, s, i, i === lastWorkingIdx, prevSets[i])).join('');
+  const current = draft.findIndex(row => !row.done);
+  const setsHtml = draft.map((s, i) => renderSetRow(ex, key, s, i, i === lastWorkingIdx, prevSets[i], i === current)).join('');
 
   const lastLabel = lastPerformedLabel(ex);
   const choice = state.substituteChoice[ex.id];
@@ -420,7 +429,10 @@ function exerciseCard(dayPlan, ex) {
 
   const id = escAttr(ex.id);
   const complete = draft.every(s => s.done);
-  const next = orderedExercises(dayPlan).find(item => state.draftSets[getDraftKey(dayPlan.id, item.id)].some(row => !row.done));
+  const ordered = orderedExercises(dayPlan);
+  const after = ordered.indexOf(ex) + 1;
+  const next = [...ordered.slice(after), ...ordered.slice(0, after)].find(item =>
+    state.draftSets[getDraftKey(dayPlan.id, item.id)].some(row => !row.done));
   return `<article class="card focus-card" data-exercise="${id}">
     <div class="workout-kicker">${esc(setsRepsLabel(ex, workingSetsCount(ex)))} · ${esc(ex.rest || restSec + 's')}${display.usingSubstitute ? ' · Substituição' : ''}</div>
     <h2>${esc(display.name)}</h2>
@@ -436,8 +448,8 @@ function exerciseCard(dayPlan, ex) {
     ${previousNoteHtml(ex)}
     <div class="sets-grid">${setsHtml}</div>
     ${progressionHint(ex, draft)}
-    ${complete ? `<div class="exercise-complete">✓ Exercício concluído</div>
-      ${next ? `<button class="btn btn-secondary btn-block" data-focus="${escAttr(next.id)}">Ir para o próximo pendente →</button>` : ''}` : ''}
+    ${complete ? `<div class="exercise-complete">✓ ${next ? 'Exercício concluído' : 'Todas as séries concluídas'}</div>
+      ${next ? `<button class="btn btn-primary btn-block" data-focus="${escAttr(next.id)}">${esc(resolveExerciseDisplay(next).name)} →</button>` : ''}` : ''}
     <button class="chip-btn manual-rest" data-action="start-rest" data-ex="${id}">Descanso · ${formatDuration(restSec)}</button>
     ${compareHtml}${progressionPanel(ex)}
   </article>`;
@@ -532,7 +544,7 @@ export function bindHojeEvents(root, { onRenderAll }) {
       document.getElementById('close-note').onclick = closeModal;
       return;
     }
-    if (e.target.id === 'start-session') {
+    if (e.target.closest('#start-session')) {
       await startSession(dayPlan.id, { focus: dayPlan.exercises[0].id });
       hapticIfEnabled();
       changeView(activeSession.focus);
@@ -630,7 +642,7 @@ export function bindHojeEvents(root, { onRenderAll }) {
       hapticIfEnabled();
       persistDraft();
       renderHoje();
-      const target = root.querySelector('.set-row-v2[open], .exercise-complete');
+      const target = root.querySelector('.set-row-v2[open], .exercise-complete + button, .exercise-complete:last-child');
       target?.scrollIntoView({ block: 'nearest' });
       return;
     }
@@ -664,6 +676,12 @@ export function bindHojeEvents(root, { onRenderAll }) {
     if (!sel) return;
     const exId = sel.dataset.ex;
     const val = sel.value;
+    const key = getDraftKey(state.selectedWorkout, exId);
+    if (state.draftSets[key]?.some(row => row.done)) {
+      sel.value = state.substituteChoice[exId] ?? '';
+      toast('Desmarque as séries antes de trocar de exercício.');
+      return;
+    }
     if (val === '') state.substituteChoice[exId] = null;
     else state.substituteChoice[exId] = Number(val);
     const dayPlan = getWorkoutPlan(state.selectedWorkout);
@@ -690,10 +708,6 @@ export function bindHojeEvents(root, { onRenderAll }) {
     row[inp.dataset.field] = inp.value;
     const dayPlan = getWorkoutPlan(state.selectedWorkout);
     const ex = findExInDay(dayPlan, inp.closest('[data-exercise]')?.dataset.exercise);
-    if (row.done && (!Number.isInteger(Number(row.reps)) || Number(row.reps) < 1 || Number(row.kg) < 0)) {
-      row.done = false;
-      renderHoje();
-    }
     refreshProgressionHint(ex, inp.dataset.key);
     persistDraft();
   });

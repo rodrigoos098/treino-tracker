@@ -97,5 +97,5 @@ export function sessionView(day, exerciseCard) {
         ${navButton(index + 1, 'Próximo →')}</div>
       ${exerciseCard(day, exercises[index])}`;
   return `${header}${body}
-    <div class="finish-dock"><button type="button" id="save-session" class="btn btn-block btn-primary">Finalizar e salvar</button></div>`;
+    <div class="finish-dock"><button type="button" id="save-session" class="btn btn-block ${done === total ? 'btn-primary' : 'btn-secondary'}">Finalizar e salvar</button></div>`;
 }

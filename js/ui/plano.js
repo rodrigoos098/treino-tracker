@@ -62,7 +62,8 @@ export function renderPlano() {
   }
 
   const jumpBtn = '<button class="btn btn-primary btn-block" id="jump-week-day" style="margin-top:12px">' +
-    'Treinar este dia (ir para Semana ' + week + ' · ' + esc(dayLabel(dayId)) + ')</button>';
+    (day?.optional ? 'Treinar Arms sem alterar a rotação' :
+      'Treinar este dia (ir para Semana ' + week + ' · ' + esc(dayLabel(dayId)) + ')') + '</button>';
 
   el.innerHTML = pageHeader('Programa', (state.plan?.name || 'Powerbuilding · 4+1 dias') + ' · somente leitura') +
     restartCardHtml() +
@@ -111,6 +112,11 @@ export function bindPlanoEvents(root, { onRenderAll, setActiveTab }) {
       return;
     }
     if (e.target.id === 'jump-week-day') {
+      if (getDayWorkout(state.browseWeek, state.browseDay)?.optional) {
+        state.selectedWorkout = state.browseDay;
+        setActiveTab('hoje');
+        return;
+      }
       jumpToWeekDay(state.browseWeek, state.browseDay);
       await saveCfg();
       toast('Progresso: Semana ' + state.cfg.currentWeek + ' · ' + dayLabel(state.cfg.currentDay));

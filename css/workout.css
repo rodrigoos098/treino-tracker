@@ -74,7 +74,7 @@
 .complete .order-name { color: var(--text-secondary); }
 
 /* Sessão ativa */
-.live-header { margin-bottom: 12px; }
+.live-header { margin-bottom: 8px; }
 .live-title { padding-right: 58px; }
 .live-title h1 { font-size: 1.85rem; text-transform: uppercase; }
 .live-title .session-timer { line-height: 1; }
@@ -93,24 +93,25 @@
 .live-header progress::-webkit-progress-bar { background: var(--surface3); }
 .live-header progress::-webkit-progress-value { background: var(--accent); }
 .live-header progress::-moz-progress-bar { background: var(--accent); }
-.focus-nav { margin-bottom: 12px; }
+.focus-nav { margin-bottom: 8px; }
 .focus-nav .chip-btn { flex: 1; min-height: 44px; padding: 6px 2px; font-size: .82rem; }
 .focus-nav .chip-btn:disabled { opacity: .42; cursor: default; }
 .focus-nav [data-list] { color: var(--accent); border-color: var(--accent-glow); }
-.focus-card { padding: 15px; }
+.focus-card { padding: 12px; }
 .focus-card h2 { margin: 4px 0 6px; font-size: 1.65rem; }
 .effort { color: var(--text-secondary); font-size: .84rem; line-height: 1.4; }
-.quick-actions { margin: 12px 0; gap: 4px; flex-wrap: wrap; }
+.quick-actions { margin: 8px 0; gap: 4px; flex-wrap: wrap; }
 .quick-actions .chip-btn { flex: 1; padding: 6px; min-height: 40px; }
 .quick-actions [aria-expanded=true] { color: var(--accent); }
-.sets-grid { margin-top: 10px; }
-.set-row-v2 { display: block; padding: 0 10px; border-radius: 12px; }
+.focus-card .sets-grid { margin-top: 8px; gap: 8px; }
+.focus-card .set-row-v2 { display: block; padding: 0 10px; margin: 0; border-radius: 12px; }
 .set-row-top { cursor: pointer; min-height: 44px; }
 .set-row-top::after { content: '⌄'; color: var(--text-secondary); }
 .set-row-v2[open] > summary::after { transform: rotate(180deg); }
-.set-row-top .set-num { font-size: .9rem; }
+.set-row-top .set-num { font-size: .9rem; padding: 0; border: 0; background: none; }
 .set-row-top .set-prev { margin-left: auto; font-size: .79rem; }
-.set-editor { padding: 0 0 11px; }
+.set-editor { padding: 0 0 9px; }
+.set-editor > .subtitle { margin-bottom: 8px; overflow-wrap: anywhere; }
 .set-editor .set-row-fields { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); }
 .set-editor .set-row-fields.bw { grid-template-columns: 1fr; }
 .set-editor .stepper {
@@ -126,7 +127,7 @@
 .stepper input::placeholder { color: var(--text-secondary); font-weight: 400; }
 .rir-field { margin-top: 10px; }
 .set-editor .rir-pill { flex: 1; padding: 4px 0; }
-.set-tools { flex-wrap: wrap; justify-content: space-between; margin: 4px 0; }
+.set-tools { flex-wrap: wrap; justify-content: space-between; margin: 0; }
 .set-tools .chip-btn, .set-note summary {
   background: none;
   color: var(--text-secondary);
@@ -137,7 +138,7 @@
 }
 .set-note[open] { width: 100%; padding-bottom: 8px; }
 .set-editor .btn { min-height: 46px; }
-.exercise-complete { text-align: center; font-weight: 600; margin: 10px; }
+.exercise-complete { text-align: center; font-weight: 600; margin: 12px; }
 .manual-rest { margin: 8px 0; width: 100%; }
 .focus-card .last-session { margin: 4px 0 10px; }
 .finish-options, .recap-stats { display: grid; gap: 8px; margin: 16px 0 10px; }

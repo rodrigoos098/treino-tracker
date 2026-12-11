@@ -1,4 +1,4 @@
-import { state, loadAll, saveMeta, loadActiveDraft } from './store.js';
+import { state, loadAll, saveMeta, loadActiveDraft, clearActiveDraft } from './store.js';
 import { getWorkoutPlan, getSchedule } from './plan.js';
 import { activeSession, restoreActiveSession, armForegroundGestures } from './session.js';
 import { closeModal } from './utils.js';
@@ -131,7 +131,11 @@ async function init() {
     state.selectedWorkout = firstDay;
     state.cfg.currentDay = firstDay;
   }
-  if (draft) {
+  const startedAt = draft?.activeSession?.startedAt;
+  if (startedAt && state.sessions.some(s => s.startedAt === startedAt)) {
+    // A aba pode ter fechado depois do commit, mas antes da limpeza do rascunho.
+    clearActiveDraft();
+  } else if (draft) {
     applyActiveDraft(draft);
     if (draft.activeSession) await restoreActiveSession(draft.activeSession);
   }
