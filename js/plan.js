@@ -101,27 +101,16 @@ export function nextDayInSchedule(dayId) {
   return { weekDelta: 0, dayId: schedule[idx + 1] };
 }
 
-/** Advance cfg after completing a training day. */
-export function advanceSchedule() {
+/** Calculate the next position without advancing the UI until the save succeeds. */
+export function nextPosition() {
   const curDay = state.cfg.currentDay || defaultDayId();
   const curWeek = state.cfg.currentWeek || 1;
   const { weekDelta, dayId } = nextDayInSchedule(curDay);
-  let nextWeek = curWeek + weekDelta;
+  const nextWeek = curWeek + weekDelta;
   if (nextWeek > weeksTotal()) {
-    state.cfg.awaitingCycleRestart = true;
-    state.selectedWorkout = curDay;
-    state.browseWeek = curWeek;
-    state.browseDay = curDay;
-    return { week: curWeek, dayId: curDay, awaitingRestart: true };
+    return { currentWeek: curWeek, currentDay: curDay, awaitingCycleRestart: true };
   }
-  state.cfg.awaitingCycleRestart = false;
-  state.cfg.currentWeek = nextWeek;
-  state.cfg.currentDay = dayId;
-  state.cfg.lastWorkoutId = curDay;
-  state.selectedWorkout = dayId;
-  state.browseWeek = nextWeek;
-  state.browseDay = dayId;
-  return { week: nextWeek, dayId };
+  return { currentWeek: nextWeek, currentDay: dayId, awaitingCycleRestart: false };
 }
 
 export function jumpToWeekDay(week, dayId) {
@@ -317,27 +306,7 @@ export function previousExerciseNote(ex) {
 export function seedDraftFromLast(dayId, ex) {
   const key = getDraftKey(dayId, ex.id);
   const target = workingSetsCount(ex);
-  const date = todayISO();
-  const { key: performedKey } = currentPerformed(ex);
-  const todayLog = (state.logs[ex.id] || []).find(s => s.date === date);
-  const todayKey = todayLog
-    ? (todayLog.performedKey || performedFromChoice(state.plan, ex, todayLog.substituteIndex).key)
-    : null;
-  const todayHasWork = sessionHasWork(todayLog);
-  if (todayLog && todayKey === performedKey && todayHasWork) {
-    state.draftSets[key] = todayLog.sets
-      .filter(s => !s.warmup)
-      .map(s => ({
-        reps: s.reps ?? '',
-        kg: s.kg ?? '',
-        done: !!s.done,
-        warmup: false,
-        rpe: s.rpe ?? '',
-        note: s.note ?? ''
-      }));
-    syncDraftLength(state.draftSets[key], target, ex.bodyweight);
-    return;
-  }
+  // Only an active draft can restore completed sets. A second workout starts fresh.
   const last = lastSessionForPerformed(ex);
   const prevWorking = (last?.sets || []).filter(s => !s.warmup);
   state.draftSets[key] = Array.from({ length: target }, (_, i) => {

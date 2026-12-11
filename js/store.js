@@ -394,6 +394,31 @@ export async function saveSessions() {
   }
 }
 
+// Commit all three views of a completed workout together before clearing its draft.
+export async function commitWorkout(logs, sessions, cfg) {
+  const entries = [[KEYS.logs, logs], [KEYS.sessions, sessions], [KEYS.cfg, cfg]];
+  let db;
+  try {
+    db = await openDB();
+  } catch {
+    // Browsers without IndexedDB also load the app from the local copy.
+  }
+  if (db) {
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(IDB_STORE, 'readwrite');
+      tx.oncomplete = resolve;
+      tx.onabort = () => reject(tx.error);
+      const store = tx.objectStore(IDB_STORE);
+      for (const [key, value] of entries) store.put(value, key);
+    });
+  }
+  try {
+    for (const [key, value] of entries) localStorage.setItem(key, JSON.stringify(value));
+  } catch (err) {
+    if (!db) throw err;
+  }
+}
+
 export async function saveMeta() {
   try {
     await dualWrite(KEYS.meta, state.meta);
@@ -424,7 +449,7 @@ export function saveActiveDraft(sessionSnapshot = null) {
     };
     localStorage.setItem(ACTIVE_DRAFT_KEY, JSON.stringify(payload));
   } catch {
-    /* ignore quota errors */
+    toast('Não foi possível guardar o rascunho. Libere espaço antes de sair.');
   }
 }
 
